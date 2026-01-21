@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        {
+          "header": "Referer",
+          "operation": "set",
+          "value": "https://www.webtoons.com/"
+        }
+      ]
+    },
+    "condition": {
+      "urlFilter": "*://webtoon-phinf.pstatic.net/*",
+      "resourceTypes": ["xmlhttprequest", "image", "other"]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        {
+          "header": "Referer",
+          "operation": "set",
+          "value": "https://www.webtoons.com/"
+        }
+      ]
+    },
+    "condition": {
+      "urlFilter": "*://*.pstatic.net/*",
+      "resourceTypes": ["xmlhttprequest", "image", "other"]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        {
+          "header": "Referer",
+          "operation": "set",
+          "value": "https://tapas.io/"
+        }
+      ]
+    },
+    "condition": {
+      "urlFilter": "*://*.tapas.io/*",
+      "resourceTypes": ["xmlhttprequest", "image", "other"]
+    }
+  },
+  {
+    "id": 4,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        {
+          "header": "Referer",
+          "operation": "set",
+          "value": "https://mangadex.org/"
+        }
+      ]
+    },
+    "condition": {
+      "urlFilter": "*://uploads.mangadex.org/*",
+      "resourceTypes": ["xmlhttprequest", "image", "other"]
+    }
+  }
+]

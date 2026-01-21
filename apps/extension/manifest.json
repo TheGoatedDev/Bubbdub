@@ -1,0 +1,72 @@
+{
+  "manifest_version": 3,
+  "name": "Bubbdub",
+  "version": "1.0.0",
+  "description": "Automatic manga/manhwa dubbing with AI",
+
+  "permissions": ["activeTab", "storage", "declarativeNetRequest"],
+
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "referer_rules",
+        "enabled": true,
+        "path": "rules/referer-rules.json"
+      }
+    ]
+  },
+
+  "host_permissions": [
+    "https://www.webtoons.com/*",
+    "https://*.pstatic.net/*",
+    "https://tapas.io/*",
+    "https://*.tapas.io/*",
+    "https://mangadex.org/*",
+    "https://*.mangadex.org/*",
+    "https://uploads.mangadex.org/*",
+    "https://openrouter.ai/*",
+    "http://localhost:5173/*"
+  ],
+
+  "background": {
+    "service_worker": "src/background/index.ts",
+    "type": "module"
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["https://www.webtoons.com/*/viewer*"],
+      "js": ["src/content/webtoon/index.ts"]
+    },
+    {
+      "matches": ["https://tapas.io/episode/*"],
+      "js": ["src/content/tapas/index.ts"]
+    },
+    {
+      "matches": ["https://mangadex.org/chapter/*"],
+      "js": ["src/content/mangadex/index.ts"]
+    }
+  ],
+
+  "action": {
+    "default_popup": "src/popup/index.html",
+    "default_icon": {
+      "16": "icons/icon16.svg",
+      "32": "icons/icon32.svg",
+      "48": "icons/icon48.svg",
+      "128": "icons/icon128.svg"
+    }
+  },
+
+  "options_ui": {
+    "page": "src/options/index.html",
+    "open_in_tab": true
+  },
+
+  "icons": {
+    "16": "icons/icon16.svg",
+    "32": "icons/icon32.svg",
+    "48": "icons/icon48.svg",
+    "128": "icons/icon128.svg"
+  }
+}
