@@ -33,6 +33,12 @@ export class PlaybackUI {
   private container: HTMLDivElement | null = null;
   private isVisible = false;
   private styleElement: HTMLStyleElement | null = null;
+  private autoScrollEnabled = true;
+
+  // Event handler references for cleanup
+  private documentMouseMoveHandler: ((e: MouseEvent) => void) | null = null;
+  private documentMouseUpHandler: (() => void) | null = null;
+  private controlListenersAttached = false;
 
   /**
    * Create the UI overlay
@@ -59,6 +65,7 @@ export class PlaybackUI {
     controls.appendChild(createElement('button', { id: 'bubbdub-play-btn', title: 'Play/Pause' }, ['▶']));
     controls.appendChild(createElement('button', { id: 'bubbdub-next-btn', title: 'Next' }, ['⏭']));
     controls.appendChild(createElement('button', { id: 'bubbdub-stop-btn', title: 'Stop' }, ['⏹']));
+    controls.appendChild(createElement('button', { id: 'bubbdub-scroll-btn', class: 'bubbdub-scroll-active', title: 'Auto-scroll' }, ['↓']));
     container.appendChild(controls);
 
     // Info section
@@ -155,6 +162,8 @@ export class PlaybackUI {
 
   /**
    * Set callbacks for UI events
+   * Note: This should only be called once per UI instance.
+   * Calling multiple times will be a no-op after the first call.
    */
   onControl(callbacks: {
     onPlay?: () => void;
@@ -162,13 +171,19 @@ export class PlaybackUI {
     onNext?: () => void;
     onPrevious?: () => void;
     onStop?: () => void;
+    onScrollToggle?: (enabled: boolean) => void;
   }): void {
     if (!this.container) return;
+
+    // Prevent duplicate listener attachment
+    if (this.controlListenersAttached) return;
+    this.controlListenersAttached = true;
 
     const playBtn = this.container.querySelector('#bubbdub-play-btn');
     const nextBtn = this.container.querySelector('#bubbdub-next-btn');
     const prevBtn = this.container.querySelector('#bubbdub-prev-btn');
     const stopBtn = this.container.querySelector('#bubbdub-stop-btn');
+    const scrollBtn = this.container.querySelector('#bubbdub-scroll-btn');
 
     playBtn?.addEventListener('click', () => {
       const isPlaying = playBtn.textContent === '⏸';
@@ -182,17 +197,41 @@ export class PlaybackUI {
     nextBtn?.addEventListener('click', () => callbacks.onNext?.());
     prevBtn?.addEventListener('click', () => callbacks.onPrevious?.());
     stopBtn?.addEventListener('click', () => callbacks.onStop?.());
+
+    scrollBtn?.addEventListener('click', () => {
+      this.autoScrollEnabled = !this.autoScrollEnabled;
+      scrollBtn.classList.toggle('bubbdub-scroll-active', this.autoScrollEnabled);
+      callbacks.onScrollToggle?.(this.autoScrollEnabled);
+    });
   }
 
   /**
-   * Destroy the UI
+   * Get current auto-scroll state
+   */
+  isAutoScrollEnabled(): boolean {
+    return this.autoScrollEnabled;
+  }
+
+  /**
+   * Destroy the UI and clean up all event listeners
    */
   destroy(): void {
+    // Remove document-level event listeners from makeDraggable
+    if (this.documentMouseMoveHandler) {
+      document.removeEventListener('mousemove', this.documentMouseMoveHandler);
+      this.documentMouseMoveHandler = null;
+    }
+    if (this.documentMouseUpHandler) {
+      document.removeEventListener('mouseup', this.documentMouseUpHandler);
+      this.documentMouseUpHandler = null;
+    }
+
     this.container?.remove();
     this.styleElement?.remove();
     this.container = null;
     this.styleElement = null;
     this.isVisible = false;
+    this.controlListenersAttached = false;
   }
 
   /**
@@ -242,6 +281,14 @@ export class PlaybackUI {
 
       #bubbdub-playback-ui button:hover {
         background: #3d3d5c;
+      }
+
+      #bubbdub-playback-ui #bubbdub-scroll-btn.bubbdub-scroll-active {
+        background: #7c3aed;
+      }
+
+      #bubbdub-playback-ui #bubbdub-scroll-btn.bubbdub-scroll-active:hover {
+        background: #8b5cf6;
       }
 
       #bubbdub-playback-ui .bubbdub-close {
@@ -356,7 +403,8 @@ export class PlaybackUI {
       this.container!.style.cursor = 'grabbing';
     };
 
-    const onMouseMove = (e: MouseEvent) => {
+    // Store references to document-level handlers for cleanup
+    this.documentMouseMoveHandler = (e: MouseEvent) => {
       if (!isDragging || !this.container) return;
 
       const x = e.clientX - offsetX;
@@ -368,7 +416,7 @@ export class PlaybackUI {
       this.container.style.bottom = 'auto';
     };
 
-    const onMouseUp = () => {
+    this.documentMouseUpHandler = () => {
       isDragging = false;
       if (this.container) {
         this.container.style.cursor = 'default';
@@ -376,7 +424,7 @@ export class PlaybackUI {
     };
 
     this.container.addEventListener('mousedown', onMouseDown);
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('mouseup', onMouseUp);
+    document.addEventListener('mousemove', this.documentMouseMoveHandler);
+    document.addEventListener('mouseup', this.documentMouseUpHandler);
   }
 }
