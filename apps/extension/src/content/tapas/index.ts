@@ -1,14 +1,20 @@
 import {
   DialogParser,
-  VoiceManager,
   TTSEngine,
   PlaybackController,
 } from '@bubbdub/shared';
-import type { PanelInfo, ProcessedDialog } from '@bubbdub/shared';
-import { createPanelDetector, observePanels } from '../shared/panel-detector';
+import type { PanelInfo, ProcessedDialog, VoiceAssignment, AvailableVoice } from '@bubbdub/shared';
+import { createPanelDetector, observePanels, type ObserverControls } from '../shared/panel-detector';
 import { likelyHasDialog } from '../shared/image-capturer';
 import { PlaybackUI } from '../shared/playback-ui';
-import { requestDialogExtractionByUrl, onContentMessage } from '../../lib/messaging';
+import { preloadChapter, createStartButton } from '../shared/chapter-preloader';
+import { scrollToPanel } from '../shared/auto-scroller';
+import { processPanelsParallel } from '../shared/parallel-processor';
+import {
+  requestDialogExtractionByUrl,
+  onContentMessage,
+} from '../../lib/messaging';
+import { storage } from '../../lib/storage';
 
 console.log('[Bubbdub] Tapas content script loaded');
 
@@ -23,17 +29,71 @@ const tapasDetector = createPanelDetector('tapas', {
 });
 
 /**
+ * Container selector for Tapas panels
+ */
+const CONTAINER_SELECTOR = '.js-episode-article, .episode-article';
+
+/**
+ * Get the user's selected voice or a sensible default
+ */
+async function getSelectedVoice(): Promise<AvailableVoice> {
+  const voices = speechSynthesis.getVoices();
+  const savedURI = await storage.getSelectedVoice();
+
+  if (savedURI) {
+    const saved = voices.find((v) => v.voiceURI === savedURI);
+    if (saved) {
+      return {
+        name: saved.name,
+        lang: saved.lang,
+        localService: saved.localService,
+        default: saved.default,
+        voiceURI: saved.voiceURI,
+      };
+    }
+  }
+
+  // Fallback to browser default English voice
+  const englishVoices = voices.filter((v) => v.lang.startsWith('en'));
+  const defaultVoice = englishVoices.find((v) => v.default) || englishVoices[0] || voices[0];
+
+  if (defaultVoice) {
+    return {
+      name: defaultVoice.name,
+      lang: defaultVoice.lang,
+      localService: defaultVoice.localService,
+      default: defaultVoice.default,
+      voiceURI: defaultVoice.voiceURI,
+    };
+  }
+
+  // Ultimate fallback - empty voice (TTS engine will use browser default)
+  return {
+    name: '',
+    lang: 'en-US',
+    localService: true,
+    default: true,
+    voiceURI: '',
+  };
+}
+
+/**
  * Main content script class for Tapas
  */
 class TapasContent {
   private detector = tapasDetector;
   private parser = new DialogParser();
-  private voiceManager = new VoiceManager();
   private ttsEngine: TTSEngine;
   private playbackController: PlaybackController;
   private ui = new PlaybackUI();
-  private cleanup: (() => void) | null = null;
-  private processedPanels = new Set<string>();
+  private observerControls: ObserverControls | null = null;
+  private messageCleanup: (() => void) | null = null;
+  private processedPanelUrls = new Set<string>();
+  private startButton: HTMLElement | null = null;
+  private isInitialized = false;
+  private isTtsReady = false;
+  private autoScrollEnabled = true;
+  private selectedVoice: AvailableVoice | null = null;
 
   constructor() {
     this.ttsEngine = new TTSEngine({
@@ -48,6 +108,12 @@ class TapasContent {
     this.playbackController = new PlaybackController({
       onStateChange: (state) => {
         this.ui.update({ playbackState: state });
+        // Pause observer during playback to prevent feedback loops
+        if (state === 'playing') {
+          this.observerControls?.pause();
+        } else {
+          this.observerControls?.resume();
+        }
       },
       onDialogChange: (dialog) => {
         this.ui.update({
@@ -56,6 +122,9 @@ class TapasContent {
           currentText: dialog.line.text,
           progress: this.playbackController.getProgress(),
         });
+      },
+      onPanelChange: (panel) => {
+        scrollToPanel(panel, this.autoScrollEnabled);
       },
       onComplete: () => {
         console.log('[Bubbdub] Playback complete');
@@ -71,34 +140,34 @@ class TapasContent {
   async initialize(): Promise<void> {
     console.log('[Bubbdub] Initializing Tapas content script');
 
-    // Predetect all panels immediately to show accurate total in progress bar
-    const initialDetection = this.detector.detect();
-    this.playbackController.setTotalPanels(initialDetection.panels.length);
-    console.log(`[Bubbdub] Detected ${initialDetection.panels.length} total panels`);
+    // Warm up TTS engine to avoid Chrome first-utterance issues
+    await this.ttsEngine.warmup();
 
-    await this.voiceManager.initialize();
+    // Load the user's selected voice
+    this.selectedVoice = await getSelectedVoice();
+    console.log('[Bubbdub] Using voice:', this.selectedVoice.name || '(browser default)');
 
-    const seriesId = this.detector.getSeriesId();
-    if (seriesId) {
-      this.voiceManager.setSeriesId(seriesId);
-    }
+    // Mark TTS as ready after warmup completes
+    this.isTtsReady = true;
 
-    this.ui.create();
-    this.ui.onControl({
-      onPlay: () => this.play(),
-      onPause: () => this.pause(),
-      onNext: () => this.next(),
-      onPrevious: () => this.previous(),
-      onStop: () => this.stop(),
-    });
+    // Show "Start Dubbing" button
+    this.showStartButton();
 
-    this.startObserving();
+    this.messageCleanup = onContentMessage((message) => {
+      // Guard: ignore playback controls until TTS is ready
+      if (!this.isTtsReady) {
+        console.log('[Bubbdub] Ignoring message - TTS not ready yet');
+        return;
+      }
 
-    onContentMessage((message) => {
       if (message.type === 'PLAYBACK_CONTROL') {
         switch (message.payload.command) {
           case 'play':
-            this.play();
+            if (!this.isInitialized) {
+              this.startDubbing();
+            } else {
+              this.play();
+            }
             break;
           case 'pause':
             this.pause();
@@ -116,25 +185,149 @@ class TapasContent {
       }
     });
 
-    this.ui.show();
     console.log('[Bubbdub] Tapas content script initialized');
   }
 
-  private startObserving(): void {
-    this.cleanup = observePanels(
-      '.js-episode-article, .episode-article',
-      (panels) => this.onPanelsChanged(panels),
-      this.detector
+  /**
+   * Show the "Start Dubbing" button
+   */
+  private showStartButton(): void {
+    this.startButton = createStartButton(() => this.startDubbing());
+    document.body.appendChild(this.startButton);
+  }
+
+  /**
+   * Start dubbing - preload chapter and begin playback
+   */
+  private async startDubbing(): Promise<void> {
+    console.log('[Bubbdub] Starting dubbing...');
+
+    // Preload entire chapter
+    const { panels } = await preloadChapter(
+      this.detector,
+      CONTAINER_SELECTOR,
+      {
+        onProgress: (msg) => console.log(`[Bubbdub] ${msg}`),
+      }
     );
 
-    const initialPanels = this.detector.detectVisible();
-    this.onPanelsChanged(initialPanels);
+    console.log(`[Bubbdub] Preloaded ${panels.length} panels`);
+    this.playbackController.setTotalPanels(panels.length);
+
+    // Create and configure UI
+    this.ui.create();
+    this.ui.onControl({
+      onPlay: () => this.play(),
+      onPause: () => this.pause(),
+      onNext: () => this.next(),
+      onPrevious: () => this.previous(),
+      onStop: () => this.stop(),
+      onScrollToggle: (enabled) => {
+        this.autoScrollEnabled = enabled;
+      },
+    });
+
+    // Process all panels
+    const panelsToProcess = panels.filter((panel) => {
+      if (!panel.element) return false;
+      return likelyHasDialog(panel.element);
+    });
+
+    console.log(`[Bubbdub] Processing ${panelsToProcess.length} panels with dialog`);
+
+    // Clear any previous extractions
+    this.parser.clearExtractions();
+
+    // Extract dialog from all panels in parallel
+    console.log('[Bubbdub] Extracting dialog from panels...');
+    await processPanelsParallel(
+      panelsToProcess,
+      (panel) => this.processPanel(panel, true), // storeOnly = true
+      {
+        concurrency: 5,
+        onProgress: (done, total) => {
+          console.log(`[Bubbdub] Processed ${done}/${total} panels`);
+        },
+      }
+    );
+
+    // Build playback queue
+    console.log('[Bubbdub] Building playback queue...');
+    await this.buildPlaybackQueue(panelsToProcess);
+
+    // Small delay to ensure queue is fully populated
+    await new Promise<void>((resolve) => setTimeout(resolve, 50));
+
+    // Show playback controls and start playing
+    this.ui.show();
+    this.isInitialized = true;
+
+    // Start playback
+    this.playbackController.play();
+
+    // Observe for dynamic changes (if chapter has infinite scroll)
+    this.observerControls = observePanels(
+      CONTAINER_SELECTOR,
+      (newPanels) => this.onPanelsChanged(newPanels),
+      this.detector
+    );
+  }
+
+  /**
+   * Create a voice assignment for a speaker
+   */
+  private createVoiceAssignment(speaker: string): VoiceAssignment {
+    return {
+      characterName: speaker,
+      voice: this.selectedVoice!,
+      rate: 1.0,
+      pitch: 1.0,
+      volume: 1.0,
+    };
+  }
+
+  /**
+   * Build playback queue from stored extractions
+   */
+  private async buildPlaybackQueue(panels: PanelInfo[]): Promise<void> {
+    const extractions = this.parser.getPanelExtractions();
+
+    for (const panel of panels) {
+      const extraction = extractions.get(panel.index);
+      if (!extraction || !this.parser.hasDialog(extraction)) {
+        continue;
+      }
+
+      const processedDialogs: ProcessedDialog[] = extraction.dialogLines.map(
+        (line, index) => {
+          const voice = this.createVoiceAssignment(line.speaker || 'Unknown');
+
+          return {
+            id: `${panel.id}-${index}`,
+            line,
+            voice,
+            estimatedDuration: this.ttsEngine.estimateDuration(
+              line.text,
+              voice.rate
+            ),
+          };
+        }
+      );
+
+      if (processedDialogs.length > 0) {
+        this.playbackController.addToQueue(panel, processedDialogs);
+      }
+    }
   }
 
   private async onPanelsChanged(panels: PanelInfo[]): Promise<void> {
+    // Use URL (without query params) to deduplicate, not panel ID (which includes counter)
     const toProcess = panels.filter((panel) => {
-      if (this.processedPanels.has(panel.id)) return false;
+      const urlWithoutQuery = panel.src.split('?')[0];
+      if (this.processedPanelUrls.has(urlWithoutQuery)) return false;
       if (!panel.element) return false;
+      // Verify element is still in the DOM (not stale reference)
+      if (!document.contains(panel.element)) return false;
       return likelyHasDialog(panel.element);
     });
 
@@ -145,17 +338,19 @@ class TapasContent {
     }
   }
 
-  private async processPanel(panel: PanelInfo): Promise<void> {
+  /**
+   * Process a single panel
+   * @param panel Panel to process
+   * @param storeOnly If true, only store extraction (don't add to queue)
+   */
+  private async processPanel(panel: PanelInfo, storeOnly = false): Promise<void> {
     try {
-      this.processedPanels.add(panel.id);
-
-      const currentDialog = this.playbackController.getCurrentDialog();
-      const context = currentDialog
-        ? `Previous speaker: ${currentDialog.line.speaker || 'Unknown'}\nPrevious line: ${currentDialog.line.text}`
-        : undefined;
+      // Track by URL (without query params) to prevent duplicate processing
+      const urlWithoutQuery = panel.src.split('?')[0];
+      this.processedPanelUrls.add(urlWithoutQuery);
 
       console.log(`[Bubbdub] Extracting dialog from: ${panel.src.substring(0, 80)}...`);
-      const response = await requestDialogExtractionByUrl(panel.id, panel.src, context);
+      const response = await requestDialogExtractionByUrl(panel.id, panel.src);
 
       if (response.type === 'ERROR') {
         console.error('[Bubbdub] Extraction error:', response.payload.message);
@@ -165,22 +360,24 @@ class TapasContent {
       if (response.type === 'EXTRACT_DIALOG_RESULT') {
         const { extraction } = response.payload;
 
-        if (!this.parser.hasDialog(extraction)) {
-          return;
-        }
-
         const processed = this.parser.processPanel(panel, extraction);
         if (!processed) return;
 
+        // Store extraction
+        this.parser.storeExtraction(panel.index, processed);
+
+        if (!this.parser.hasDialog(processed)) {
+          return;
+        }
+
+        // If storeOnly, don't add to queue yet
+        if (storeOnly) {
+          return;
+        }
+
         const processedDialogs: ProcessedDialog[] = processed.dialogLines.map(
           (line, index) => {
-            const character = processed.characters?.find(
-              (c) => c.name === line.speaker
-            );
-            const voice = this.voiceManager.getVoiceForCharacter(
-              line.speaker || 'Unknown',
-              character
-            );
+            const voice = this.createVoiceAssignment(line.speaker || 'Unknown');
 
             return {
               id: `${panel.id}-${index}`,
@@ -227,19 +424,29 @@ class TapasContent {
   }
 
   destroy(): void {
-    this.cleanup?.();
+    this.messageCleanup?.();
+    this.observerControls?.cleanup();
     this.ui.destroy();
     this.ttsEngine.stop();
     this.playbackController.clearQueue();
   }
 }
 
-const content = new TapasContent();
+// Prevent multiple initializations (CRXJS HMR can cause this in dev mode)
+const INIT_FLAG = '__BUBBDUB_TAPAS_INITIALIZED__';
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => content.initialize());
+if ((window as unknown as Record<string, boolean>)[INIT_FLAG]) {
+  console.log('[Bubbdub] Tapas content script already initialized, skipping');
 } else {
-  content.initialize();
-}
+  (window as unknown as Record<string, boolean>)[INIT_FLAG] = true;
 
-window.addEventListener('unload', () => content.destroy());
+  const content = new TapasContent();
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => content.initialize());
+  } else {
+    content.initialize();
+  }
+
+  window.addEventListener('unload', () => content.destroy());
+}
