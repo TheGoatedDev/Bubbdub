@@ -24,7 +24,11 @@ Fast lookup for frequently needed information.
 | LLM service | `apps/extension/src/background/llm-service.ts` |
 | Message handler | `apps/extension/src/background/message-handler.ts` |
 | Panel detector | `apps/extension/src/content/shared/panel-detector.ts` |
+| Chapter preloader | `apps/extension/src/content/shared/chapter-preloader.ts` |
+| Parallel processor | `apps/extension/src/content/shared/parallel-processor.ts` |
+| Auto-scroller | `apps/extension/src/content/shared/auto-scroller.ts` |
 | Playback UI | `apps/extension/src/content/shared/playback-ui.ts` |
+| Playback controller | `packages/shared/src/core/playback-controller.ts` |
 | Storage utilities | `apps/extension/src/lib/storage.ts` |
 | Zod schemas | `packages/shared/src/schemas/dialog.schema.ts` |
 | Type definitions | `packages/shared/src/types/` |
@@ -52,6 +56,8 @@ Fast lookup for frequently needed information.
 | Vite HMR not connecting | Add `localhost:5173` to host_permissions |
 | "No dialog in panel" | Expected for title cards, credits, art-only panels |
 | Content script not loading | Check manifest `matches` patterns |
+| TTS `onstart` never fires | Call `ttsEngine.warmup()` during init; check voice fallback |
+| TTS voices empty | Wait for `voiceschanged` event before using voices |
 
 ## Default Model
 
@@ -74,4 +80,4 @@ Change in: `apps/extension/src/lib/storage.ts` (DEFAULT_MODEL constant)
 | `bubbdub_api_key` | OpenRouter API key |
 | `bubbdub_model` | Selected vision model |
 | `bubbdub_playback` | Playback settings (volume, rate, autoplay) |
-| `bubbdub_voice_prefs_*` | Per-series voice assignments |
+| `bubbdub_selected_voice` | User's preferred TTS voice (voiceURI) |

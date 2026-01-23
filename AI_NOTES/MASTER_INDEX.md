@@ -6,11 +6,11 @@
 
 | Topic | File | Status | Last Updated |
 |-------|------|--------|--------------|
-| Architecture | [ARCHITECTURE.md](./ARCHITECTURE.md) | 🟢 Current | 2026-01-20 |
-| Decisions Log | [DECISIONS_LOG.md](./DECISIONS_LOG.md) | 🟢 Current | 2026-01-20 |
-| Learnings | [LEARNINGS.md](./LEARNINGS.md) | 🟢 Current | 2026-01-20 |
-| Quick Reference | [QUICK_REFERENCE.md](./QUICK_REFERENCE.md) | 🟢 Current | 2026-01-20 |
-| Questions | [QUESTIONS.md](./QUESTIONS.md) | 🟢 Current | 2026-01-20 |
+| Architecture | [ARCHITECTURE.md](./ARCHITECTURE.md) | 🟢 Current | 2026-01-23 |
+| Decisions Log | [DECISIONS_LOG.md](./DECISIONS_LOG.md) | 🟢 Current | 2026-01-23 |
+| Learnings | [LEARNINGS.md](./LEARNINGS.md) | 🟢 Current | 2026-01-23 |
+| Quick Reference | [QUICK_REFERENCE.md](./QUICK_REFERENCE.md) | 🟢 Current | 2026-01-23 |
+| Questions | [QUESTIONS.md](./QUESTIONS.md) | 🟢 Current | 2026-01-22 |
 
 ## Project Overview
 
@@ -20,7 +20,7 @@
 1. Content scripts detect panels on supported sites (Webtoon, Tapas, MangaDex)
 2. Background service worker fetches images (bypasses CORS)
 3. Vision LLM extracts dialog via OpenRouter
-4. Web Speech API plays back dialog with auto-assigned voices
+4. Web Speech API plays back dialog with user-selected voice
 
 ### Tech Stack
 - **Monorepo:** Turborepo + pnpm workspaces

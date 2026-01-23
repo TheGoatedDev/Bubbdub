@@ -13,16 +13,16 @@ Open unknowns and resolved answers.
 - **Potential sources:** Web Speech API voice options, possibly cloud TTS later
 - **Added:** 2026-01-20
 
-### [Performance] Should we pre-fetch upcoming panels?
-
-- **Why it matters:** Reduce wait time between panels during playback
-- **Current understanding:** Currently processes panels as they become visible
-- **Potential sources:** Intersection Observer with larger margins
-- **Added:** 2026-01-20
-
 ---
 
 ## Resolved
+
+### [Performance] Should we pre-fetch upcoming panels?
+
+- **Answer:** Yes, implemented via user-triggered chapter preloading. When user clicks "Start Dubbing", the entire chapter is pre-scrolled to trigger lazy loading, all panels are detected at once, then processed before playback begins.
+- **Source:** Implementation in `apps/extension/src/content/shared/chapter-preloader.ts`
+- **Resolved:** 2026-01-22
+- **See also:** [DECISIONS_LOG.md](./DECISIONS_LOG.md) — "User-Triggered Chapter Preloading"
 
 ### [Vision Model] Does Ministral 14B support vision/images?
 

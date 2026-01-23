@@ -45,14 +45,14 @@ bubbdub/
         │                        │                        │
         ▼                        ▼                        ▼
 ┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
-│   Playback UI   │◀────│ PlaybackController│◀────│  VoiceManager   │
-│   (Overlay)     │     │  (State Machine) │     │ (Auto-assign)   │
+│   Playback UI   │◀────│ PlaybackController│◀────│   DialogParser  │
+│   (Overlay)     │     │  (State Machine) │     │  (Sort/Store)   │
 └─────────────────┘     └──────────────────┘     └─────────────────┘
         │
         ▼
 ┌─────────────────┐
 │   TTS Engine    │
-│ (Web Speech API)│
+│ (Single Voice)  │
 └─────────────────┘
 ```
 
@@ -62,10 +62,9 @@ bubbdub/
 
 | Module | Purpose |
 |--------|---------|
-| `DialogParser` | Processes LLM extraction results |
-| `VoiceManager` | Auto-assigns voices to characters |
-| `TTSEngine` | Web Speech API wrapper |
-| `PlaybackController` | State machine for playback |
+| `DialogParser` | Processes LLM extraction results, stores/retrieves by panel index |
+| `TTSEngine` | Web Speech API wrapper with warmup and speak methods |
+| `PlaybackController` | State machine for playback queue and panel transitions |
 | `DialogExtractionSchema` | Zod schema for LLM structured output |
 
 ### apps/extension
