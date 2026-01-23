@@ -16,12 +16,35 @@ const DEFAULT_CONFIG: PanelDetectorConfig = {
 };
 
 /**
- * Generate unique panel ID
+ * Simple string hash for generating unique IDs
  */
-function generatePanelId(platform: Platform, index: number, src: string): string {
-  // Use a hash of the src for stability across page loads
-  const srcHash = src.split('/').pop()?.split('?')[0] || String(index);
-  return `${platform}-${srcHash}-${index}`;
+function hashString(str: string): string {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash; // Convert to 32bit integer
+  }
+  return Math.abs(hash).toString(36);
+}
+
+/**
+ * Unique counter for panel ID generation to avoid any collisions
+ */
+let panelIdCounter = 0;
+
+/**
+ * Generate unique panel ID based on position (for stability)
+ */
+function generatePanelId(platform: Platform, src: string, yPosition: number): string {
+  // Use a hash of the full URL path (excluding query params for cache-busting)
+  const urlWithoutQuery = src.split('?')[0];
+  const srcHash = hashString(urlWithoutQuery);
+  // Use exact Y position (no rounding) combined with counter for uniqueness
+  const positionPart = Math.floor(yPosition);
+  // Include counter to guarantee uniqueness even with identical src and position
+  const uniqueCounter = panelIdCounter++;
+  return `${platform}-${srcHash}-${positionPart}-${uniqueCounter}`;
 }
 
 /**
@@ -81,7 +104,7 @@ export function createPanelDetector(
         selectors.panelSelector
       );
 
-      elements.forEach((element, index) => {
+      elements.forEach((element) => {
         const bounds = getBoundingBox(element);
 
         // Filter by size
@@ -98,14 +121,22 @@ export function createPanelDetector(
         }
 
         panels.push({
-          id: generatePanelId(platform, index, element.src),
+          id: generatePanelId(platform, element.src, bounds.y),
           platform,
-          index,
+          index: 0, // Will be reassigned after sorting
           element,
           src: element.src,
           bounds,
           processed: false,
         });
+      });
+
+      // Sort by document position (top to bottom)
+      panels.sort((a, b) => a.bounds.y - b.bounds.y);
+
+      // Reassign indices based on sorted order
+      panels.forEach((panel, sortedIndex) => {
+        panel.index = sortedIndex;
       });
 
       return {
@@ -142,45 +173,109 @@ export function createPanelDetector(
 }
 
 /**
+ * Observer controls returned from observePanels
+ */
+export interface ObserverControls {
+  cleanup: () => void;
+  pause: () => void;
+  resume: () => void;
+}
+
+/**
  * Observe for new panels being loaded (infinite scroll)
+ * Returns controls to pause/resume observation (useful during playback to prevent feedback loops)
  */
 export function observePanels(
   containerSelector: string,
   onPanelsChanged: (panels: PanelInfo[]) => void,
   detector: PanelDetector
-): () => void {
+): ObserverControls {
   const container = document.querySelector(containerSelector);
   if (!container) {
     console.warn('[Bubbdub] Panel container not found:', containerSelector);
-    return () => {};
+    return {
+      cleanup: () => {},
+      pause: () => {},
+      resume: () => {},
+    };
   }
 
-  const observer = new MutationObserver(() => {
-    const visiblePanels = detector.detectVisible();
-    onPanelsChanged(visiblePanels);
-  });
+  let observer: MutationObserver | null = null;
+  let debounceTimeout: ReturnType<typeof setTimeout> | null = null;
+  let isCleanedUp = false;
+  let isPaused = false;
 
-  observer.observe(container, {
-    childList: true,
-    subtree: true,
-  });
+  // Single debounced detection function used by both scroll and mutation observer
+  const debouncedDetect = () => {
+    if (isCleanedUp || isPaused) return;
 
-  // Also observe scroll for lazy-loaded images
-  let scrollTimeout: ReturnType<typeof setTimeout>;
-  const scrollHandler = () => {
-    clearTimeout(scrollTimeout);
-    scrollTimeout = setTimeout(() => {
-      const visiblePanels = detector.detectVisible();
-      onPanelsChanged(visiblePanels);
+    if (debounceTimeout) {
+      clearTimeout(debounceTimeout);
+    }
+
+    debounceTimeout = setTimeout(() => {
+      if (isCleanedUp || isPaused) return;
+
+      try {
+        const visiblePanels = detector.detectVisible();
+        onPanelsChanged(visiblePanels);
+      } catch (error) {
+        console.error('[Bubbdub] Error detecting panels:', error);
+      }
     }, 150);
+  };
+
+  // MutationObserver with error handling
+  try {
+    observer = new MutationObserver(() => {
+      try {
+        debouncedDetect();
+      } catch (error) {
+        console.error('[Bubbdub] Error in MutationObserver callback:', error);
+      }
+    });
+
+    observer.observe(container, {
+      childList: true,
+      subtree: true,
+    });
+  } catch (error) {
+    console.error('[Bubbdub] Failed to create MutationObserver:', error);
+  }
+
+  // Scroll handler uses same debounced detection
+  const scrollHandler = () => {
+    debouncedDetect();
   };
 
   window.addEventListener('scroll', scrollHandler, { passive: true });
 
-  // Return cleanup function
-  return () => {
-    observer.disconnect();
-    window.removeEventListener('scroll', scrollHandler);
-    clearTimeout(scrollTimeout);
+  // Return controls object with cleanup, pause, and resume
+  return {
+    cleanup: () => {
+      isCleanedUp = true;
+
+      if (debounceTimeout) {
+        clearTimeout(debounceTimeout);
+        debounceTimeout = null;
+      }
+
+      if (observer) {
+        try {
+          observer.disconnect();
+        } catch (error) {
+          console.error('[Bubbdub] Error disconnecting observer:', error);
+        }
+        observer = null;
+      }
+
+      window.removeEventListener('scroll', scrollHandler);
+    },
+    pause: () => {
+      isPaused = true;
+    },
+    resume: () => {
+      isPaused = false;
+    },
   };
 }
