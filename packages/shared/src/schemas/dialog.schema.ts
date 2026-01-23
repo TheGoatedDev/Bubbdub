@@ -14,18 +14,16 @@ export const EmotionSchema = z.enum([
 ]);
 
 /**
- * Voice type schema for character classification
+ * Helper to transform empty/whitespace strings to undefined
  */
-export const VoiceTypeSchema = z.enum([
-  'male-deep',
-  'male-medium',
-  'male-high',
-  'female-deep',
-  'female-medium',
-  'female-high',
-  'child',
-  'elderly',
-]);
+const nonEmptyStringOrUndefined = z
+  .string()
+  .optional()
+  .transform((val) => {
+    if (!val) return undefined;
+    const trimmed = val.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  });
 
 /**
  * Schema for a single dialog line extracted from a panel
@@ -34,12 +32,11 @@ export const DialogLineSchema = z.object({
   /** The actual text content of the dialog */
   text: z.string().min(1).describe('The dialog text content'),
   /** Character name if identified (use "Narrator" for narration boxes) */
-  speaker: z.string().optional().describe('Character name or "Narrator"'),
-  /** Visual description of the speaker for voice assignment */
-  speakerDescription: z
-    .string()
-    .optional()
-    .describe('Brief visual description of the speaker'),
+  speaker: nonEmptyStringOrUndefined.describe('Character name or "Narrator"'),
+  /** Visual description of the speaker for display purposes */
+  speakerDescription: nonEmptyStringOrUndefined.describe(
+    'Brief visual description of the speaker'
+  ),
   /** Detected emotion from context/visual cues */
   emotion: EmotionSchema.optional()
     .default('neutral')
@@ -50,32 +47,41 @@ export const DialogLineSchema = z.object({
 
 /**
  * Schema for a character identified in the manga/manhwa
+ * Simplified - only name and description needed
  */
 export const CharacterSchema = z.object({
   /** Character name or identifier */
   name: z.string().min(1).describe('Character name'),
-  /** Visual/contextual description for future identification */
-  description: z.string().describe('Visual description of the character'),
-  /** Suggested voice type based on appearance/character */
-  suggestedVoiceType: VoiceTypeSchema.optional().describe(
-    'Suggested voice type for TTS'
-  ),
+  /** Visual/contextual description */
+  description: z.string().min(1).describe('Visual description of the character'),
 });
 
 /**
  * Schema for the complete dialog extraction response from LLM
  */
-export const DialogExtractionSchema = z.object({
-  /** All dialog lines in reading order */
-  dialogLines: z
-    .array(DialogLineSchema)
-    .describe('Array of dialog lines in reading order'),
-  /** Characters identified in this panel (new or updated descriptions) */
-  characters: z
-    .array(CharacterSchema)
-    .optional()
-    .describe('Characters identified in this panel'),
-});
+export const DialogExtractionSchema = z
+  .object({
+    /** All dialog lines in reading order */
+    dialogLines: z
+      .array(DialogLineSchema)
+      .describe('Array of dialog lines in reading order'),
+    /** Characters identified in this panel */
+    characters: z
+      .array(CharacterSchema)
+      .optional()
+      .describe('Characters identified in this panel'),
+  })
+  .refine(
+    (data) => {
+      if (!data.characters) return true;
+      const names = data.characters.map((c) => c.name.toLowerCase());
+      return new Set(names).size === names.length;
+    },
+    {
+      message: 'Character names must be unique (case-insensitive)',
+      path: ['characters'],
+    }
+  );
 
 /**
  * Type exports inferred from schemas

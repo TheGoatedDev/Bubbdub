@@ -7,10 +7,10 @@ export {
   CharacterSchema,
   DialogExtractionSchema,
   EmotionSchema,
-  VoiceTypeSchema,
   parseDialogExtraction,
   safeParseDialogExtraction,
 } from './schemas/dialog.schema';
+
 export type {
   DialogLineInput,
   DialogLineOutput,
@@ -23,10 +23,10 @@ export type {
 // Core modules
 export {
   DialogParser,
-  VoiceManager,
   TTSEngine,
   PlaybackController,
 } from './core';
+
 export type {
   ParseResult,
   ExtractionContext,

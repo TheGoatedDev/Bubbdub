@@ -34,6 +34,7 @@ export interface ExtractionContext {
  */
 export class DialogParser {
   private characterCache: Map<string, Character> = new Map();
+  private panelExtractions: Map<number, DialogExtraction> = new Map();
 
   /**
    * Parse raw LLM response into typed dialog extraction
@@ -137,6 +138,20 @@ export class DialogParser {
   }
 
   /**
+   * Store extraction for a panel
+   */
+  storeExtraction(panelIndex: number, extraction: DialogExtraction): void {
+    this.panelExtractions.set(panelIndex, extraction);
+  }
+
+  /**
+   * Get all stored panel extractions
+   */
+  getPanelExtractions(): Map<number, DialogExtraction> {
+    return this.panelExtractions;
+  }
+
+  /**
    * Merge dialog extractions (for multi-panel processing)
    */
   mergeExtractions(extractions: DialogExtraction[]): DialogExtraction {
@@ -184,5 +199,12 @@ export class DialogParser {
       }
     }
     return Array.from(speakers);
+  }
+
+  /**
+   * Clear all stored extractions
+   */
+  clearExtractions(): void {
+    this.panelExtractions.clear();
   }
 }

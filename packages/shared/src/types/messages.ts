@@ -61,7 +61,6 @@ export interface SettingsResultMessage extends BaseMessage {
   payload: {
     apiKey: string | null;
     model: string;
-    voicePreferences: Record<string, unknown>;
   };
 }
 

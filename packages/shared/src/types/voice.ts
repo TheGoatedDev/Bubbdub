@@ -1,8 +1,3 @@
-import type { VoiceType } from './dialog';
-
-// Re-export VoiceType for convenience
-export type { VoiceType } from './dialog';
-
 /**
  * A Web Speech API voice with metadata
  */
@@ -17,8 +12,6 @@ export interface AvailableVoice {
   default: boolean;
   /** Voice URI identifier */
   voiceURI: string;
-  /** Categorized voice type (computed) */
-  voiceType?: VoiceType;
 }
 
 /**
@@ -35,18 +28,6 @@ export interface VoiceAssignment {
   pitch: number;
   /** Volume (0 - 1, default 1) */
   volume: number;
-}
-
-/**
- * Voice preferences stored per series
- */
-export interface VoicePreferences {
-  /** Series identifier */
-  seriesId: string;
-  /** Character to voice assignments */
-  assignments: Record<string, VoiceAssignment>;
-  /** Last updated timestamp */
-  updatedAt: number;
 }
 
 /**

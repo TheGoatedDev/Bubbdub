@@ -148,6 +148,12 @@ const styles: Record<string, React.CSSProperties> = {
   },
 };
 
+interface VoiceOption {
+  voiceURI: string;
+  name: string;
+  lang: string;
+}
+
 export function App() {
   const [apiKey, setApiKey] = useState('');
   const [maskedKey, setMaskedKey] = useState('');
@@ -159,6 +165,8 @@ export function App() {
   });
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [availableVoices, setAvailableVoices] = useState<VoiceOption[]>([]);
+  const [selectedVoice, setSelectedVoice] = useState<string>('');
 
   useEffect(() => {
     // Apply body styles
@@ -169,13 +177,37 @@ export function App() {
 
     // Load existing settings
     loadSettings();
+
+    // Load available voices
+    loadVoices();
+
+    // Listen for voices to become available (Chrome loads them async)
+    speechSynthesis.addEventListener('voiceschanged', loadVoices);
+    return () => {
+      speechSynthesis.removeEventListener('voiceschanged', loadVoices);
+    };
   }, []);
 
+  const loadVoices = () => {
+    const voices = speechSynthesis.getVoices();
+    // Filter to English voices for simplicity, sorted by name
+    const englishVoices = voices
+      .filter((v) => v.lang.startsWith('en'))
+      .map((v) => ({
+        voiceURI: v.voiceURI,
+        name: v.name,
+        lang: v.lang,
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    setAvailableVoices(englishVoices);
+  };
+
   const loadSettings = async () => {
-    const [key, savedModel, savedPlayback] = await Promise.all([
+    const [key, savedModel, savedPlayback, savedVoice] = await Promise.all([
       storage.getApiKey(),
       storage.getModel(),
       storage.getPlaybackSettings(),
+      storage.getSelectedVoice(),
     ]);
 
     if (key) {
@@ -183,6 +215,9 @@ export function App() {
     }
     setModel(savedModel);
     setPlayback(savedPlayback);
+    if (savedVoice) {
+      setSelectedVoice(savedVoice);
+    }
   };
 
   const saveApiKey = async () => {
@@ -219,6 +254,32 @@ export function App() {
     const newPlayback = { ...playback, ...updates };
     setPlayback(newPlayback);
     await storage.setPlaybackSettings(newPlayback);
+  };
+
+  const saveVoice = async (voiceURI: string) => {
+    setSelectedVoice(voiceURI);
+    await storage.setSelectedVoice(voiceURI);
+    setMessage({ type: 'success', text: 'Voice updated!' });
+  };
+
+  const testVoice = () => {
+    // Stop any current speech
+    speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance('Hello! This is a test of the selected voice.');
+    utterance.rate = playback.rate;
+    utterance.volume = playback.volume;
+
+    // Find the selected voice
+    if (selectedVoice) {
+      const voices = speechSynthesis.getVoices();
+      const voice = voices.find((v) => v.voiceURI === selectedVoice);
+      if (voice) {
+        utterance.voice = voice;
+      }
+    }
+
+    speechSynthesis.speak(utterance);
   };
 
   return (
@@ -315,6 +376,30 @@ export function App() {
       <div style={styles.card}>
         <div style={styles.cardTitle}>
           🔊 Playback
+        </div>
+
+        <div style={styles.field}>
+          <label style={styles.label}>Voice</label>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <select
+              value={selectedVoice}
+              onChange={(e) => saveVoice(e.target.value)}
+              style={{ ...styles.select, flex: 1 }}
+            >
+              <option value="">Browser Default</option>
+              {availableVoices.map((v) => (
+                <option key={v.voiceURI} value={v.voiceURI}>
+                  {v.name} ({v.lang})
+                </option>
+              ))}
+            </select>
+            <button style={styles.buttonSecondary} onClick={testVoice}>
+              Test
+            </button>
+          </div>
+          <p style={styles.hint}>
+            Select a voice for dialog playback. All dialog will use this voice.
+          </p>
         </div>
 
         <div style={styles.field}>

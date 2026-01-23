@@ -3,13 +3,12 @@ import type {
   ExtractDialogMessage,
   ExtractDialogResultMessage,
   PlaybackControlMessage,
-  PlaybackStateMessage,
   PlaybackCommand,
   PlaybackState,
+  PlaybackStateMessage,
   ErrorMessage,
-  createMessage,
+  PanelInfo,
 } from '@bubbdub/shared';
-import type { DialogExtraction, PanelInfo } from '@bubbdub/shared';
 
 /**
  * Send a message to the background script
@@ -60,12 +59,12 @@ export async function requestDialogExtractionByUrl(
   panelId: string,
   imageUrl: string,
   context?: string
-): Promise<ExtractDialogResultMessage> {
+): Promise<ExtractDialogResultMessage | ErrorMessage> {
   const message: Omit<ExtractDialogMessage, 'timestamp'> = {
     type: 'EXTRACT_DIALOG',
     payload: { panelId, imageUrl, context },
   };
-  return sendToBackground<ExtractDialogMessage>(message) as Promise<ExtractDialogResultMessage>;
+  return sendToBackground<ExtractDialogMessage>(message) as Promise<ExtractDialogResultMessage | ErrorMessage>;
 }
 
 /**
@@ -105,8 +104,26 @@ export function broadcastPlaybackState(
   chrome.tabs.query({}, (tabs) => {
     for (const tab of tabs) {
       if (tab.id) {
-        chrome.tabs.sendMessage(tab.id, message).catch(() => {
-          // Tab might not have content script, ignore errors
+        chrome.tabs.sendMessage(tab.id, message).catch((error: Error) => {
+          // Expected errors when tab doesn't have content script:
+          // - "Could not establish connection. Receiving end does not exist."
+          // - "The message port closed before a response was received."
+          const expectedErrors = [
+            'Could not establish connection',
+            'Receiving end does not exist',
+            'message port closed',
+          ];
+          const isExpectedError = expectedErrors.some((msg) =>
+            error.message?.includes(msg)
+          );
+
+          if (!isExpectedError) {
+            // Log unexpected errors at debug level for troubleshooting
+            console.debug(
+              `[Bubbdub Messaging] Unexpected error broadcasting to tab ${tab.id}:`,
+              error.message
+            );
+          }
         });
       }
     }
@@ -143,11 +160,16 @@ export function onMessage(
 
 /**
  * Listen for messages in content script
+ * Returns an unsubscribe function to remove the listener
  */
 export function onContentMessage(
   handler: (message: ExtensionMessage) => void
-): void {
-  chrome.runtime.onMessage.addListener((message: ExtensionMessage) => {
+): () => void {
+  const listener = (message: ExtensionMessage) => {
     handler(message);
-  });
+  };
+  chrome.runtime.onMessage.addListener(listener);
+  return () => {
+    chrome.runtime.onMessage.removeListener(listener);
+  };
 }

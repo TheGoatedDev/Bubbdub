@@ -20,7 +20,7 @@ export interface DialogLine {
   text: string;
   /** Character name if identified */
   speaker?: string;
-  /** Visual description of the speaker (useful for voice assignment) */
+  /** Visual description of the speaker (useful for display) */
   speakerDescription?: string;
   /** Detected emotion for TTS modulation */
   emotion?: Emotion;
@@ -30,28 +30,14 @@ export interface DialogLine {
 
 /**
  * A character identified in the manga/manhwa
+ * Simplified - only name and description needed
  */
 export interface Character {
   /** Character name or identifier */
   name: string;
   /** Visual/contextual description */
   description: string;
-  /** Suggested voice type for TTS */
-  suggestedVoiceType?: VoiceType;
 }
-
-/**
- * Voice type categories for TTS assignment
- */
-export type VoiceType =
-  | 'male-deep'
-  | 'male-medium'
-  | 'male-high'
-  | 'female-deep'
-  | 'female-medium'
-  | 'female-high'
-  | 'child'
-  | 'elderly';
 
 /**
  * Result of dialog extraction from a panel
