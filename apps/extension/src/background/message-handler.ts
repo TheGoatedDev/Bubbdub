@@ -1,12 +1,12 @@
 import type {
   ExtensionMessage,
   ExtractDialogMessage,
-  GetSettingsMessage,
   PlaybackControlMessage,
 } from '@bubbdub/shared';
-import { llmService, fetchImageAsBase64 } from './llm-service';
-import { storage } from '../lib/storage';
+
 import { sendError } from '../lib/messaging';
+import { storage } from '../lib/storage';
+import { ensureInitialized, fetchImageAsBase64, llmService } from './llm-service';
 
 /**
  * Handle incoming messages from content scripts and popup
@@ -31,6 +31,7 @@ export function handleMessage(
       return true;
 
     default:
+      console.warn('[Bubbdub] Unknown message type received:', message.type);
       return false;
   }
 }
@@ -43,9 +44,9 @@ async function handleExtractDialog(
   sendResponse: (response: ExtensionMessage) => void
 ): Promise<void> {
   try {
-    // Ensure service is initialized
+    // Ensure service is initialized (uses singleton pattern)
     if (!llmService.isReady()) {
-      const initialized = await llmService.initialize();
+      const initialized = await ensureInitialized();
       if (!initialized) {
         sendResponse(
           sendError(
@@ -55,6 +56,14 @@ async function handleExtractDialog(
         );
         return;
       }
+    }
+
+    // Validate payload exists
+    if (!message.payload) {
+      sendResponse(
+        sendError('INVALID_PAYLOAD', 'Missing payload in EXTRACT_DIALOG message')
+      );
+      return;
     }
 
     const { panelId, imageData, imageUrl, context } = message.payload;
@@ -69,6 +78,14 @@ async function handleExtractDialog(
     if (!finalImageData) {
       sendResponse(
         sendError('NO_IMAGE', 'No image data or URL provided')
+      );
+      return;
+    }
+
+    // Validate required fields
+    if (!panelId) {
+      sendResponse(
+        sendError('INVALID_PAYLOAD', 'Missing panelId in EXTRACT_DIALOG payload')
       );
       return;
     }
@@ -110,7 +127,6 @@ async function handleGetSettings(
       payload: {
         apiKey: settings.apiKey ? '***' : null, // Don't expose full key
         model: settings.model,
-        voicePreferences: {},
       },
     });
   } catch (error) {
