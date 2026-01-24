@@ -1,5 +1,7 @@
 import express from "express";
 import cors from "cors";
+import { toNodeHandler } from "better-auth/node";
+import { auth } from "./auth/index.js";
 import { env } from "./env.js";
 
 // Validate environment at startup (fail fast)
@@ -15,7 +17,12 @@ app.use(
   })
 );
 
-// DO NOT add express.json() yet - Better Auth needs to be mounted first
+// CRITICAL: Better Auth handler BEFORE express.json()
+// Better Auth needs raw request body for some operations
+app.all("/api/auth/*", toNodeHandler(auth));
+
+// Now safe to add body parsing
+app.use(express.json());
 
 // Health check endpoint
 app.get("/health", (req, res) => {
@@ -23,6 +30,12 @@ app.get("/health", (req, res) => {
     status: "ok",
     timestamp: new Date().toISOString(),
   });
+});
+
+// Protected route example (for testing)
+app.get("/api/me", async (req, res) => {
+  // Will be replaced with middleware in next task
+  res.json({ message: "Implement auth check" });
 });
 
 // Start server
