@@ -9,19 +9,19 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 
 ## Current Position
 
-Phase: 2 of 8 (Credit System)
-Plan: 4 of 4
-Status: Phase verified complete
-Last activity: 2026-01-24 — Phase 2 verified (4/4 must-haves passed)
+Phase: 3 of 8 (Server API Core)
+Plan: 1 of 4
+Status: In progress
+Last activity: 2026-01-24 — Completed 03-01-PLAN.md
 
-Progress: [██████░░░░] 60%
+Progress: [██████░░░░] 62%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 9
+- Total plans completed: 10
 - Average duration: 2min
-- Total execution time: 0.40 hours
+- Total execution time: 0.43 hours
 
 **By Phase:**
 
@@ -29,9 +29,10 @@ Progress: [██████░░░░] 60%
 |-------|-------|-------|----------|
 | 01-foundation | 5/7 | 16min | 3min |
 | 02-credit-system | 4/4 | 8min | 2min |
+| 03-server-api-core | 1/4 | 2min | 2min |
 
 **Recent Trend:**
-- Last 5 plans: 2min, 2min, 2min, 1min, 2min
+- Last 5 plans: 2min, 2min, 1min, 2min, 2min
 - Trend: Consistent high efficiency
 
 *Updated after each plan completion*
@@ -103,6 +104,13 @@ Recent decisions affecting current work:
 - Post-deduct pattern: credits only deducted after successful extraction
 - InsufficientCreditsError includes balance, cost, shortfall for helpful UI messages
 
+**From 03-01 (Chapter Cache Schema):**
+- Cache key format: platform:series:chapter (all lowercase) for consistent lookups
+- Chapter-level caching (not per-panel) for atomic storage
+- JSONB column for extractions array enables flexible nested data storage
+- Access tracking (accessCount, lastAccessed) for future analytics
+- No GIN index for this phase since only doing primary key lookups
+
 ### Pending Todos
 
 None yet.
@@ -134,6 +142,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-24T13:17:00Z
-Stopped at: Completed 02-04-PLAN.md (Phase 2 complete)
+Last session: 2026-01-24T15:30:58Z
+Stopped at: Completed 03-01-PLAN.md
 Resume file: None
