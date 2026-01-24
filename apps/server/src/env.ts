@@ -20,4 +20,7 @@ export const env = {
   // Better Auth configuration
   betterAuthSecret: getEnvVar('BETTER_AUTH_SECRET'),
   betterAuthUrl: getEnvVar('BETTER_AUTH_URL'),
+  // Discord OAuth configuration
+  discordClientId: getEnvVar('DISCORD_CLIENT_ID'),
+  discordClientSecret: getEnvVar('DISCORD_CLIENT_SECRET'),
 } as const;
