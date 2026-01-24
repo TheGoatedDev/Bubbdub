@@ -3,6 +3,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { db } from '../db/index.js';
 import { env } from '../env.js';
 import { sendVerificationEmail, sendPasswordResetEmail } from '../emails/index.js';
+import { awardCredits } from '../lib/credits.js';
 
 export const auth = betterAuth({
   secret: env.betterAuthSecret,
@@ -93,6 +94,21 @@ export const auth = betterAuth({
               signupSource: isOAuthSignup ? 'discord' : 'email',
             },
           };
+        },
+        after: async (user) => {
+          // Award 50 starter credits to new users
+          // Error handling prevents signup failure if credit award fails
+          try {
+            await awardCredits(
+              user.id,
+              50,
+              'signup_bonus',
+              'Welcome to Bubbdub! 50 free starter credits',
+            );
+          } catch (error) {
+            // Log error but don't fail signup - credits can be manually awarded
+            console.error('Failed to award signup bonus:', error);
+          }
         },
       },
     },
