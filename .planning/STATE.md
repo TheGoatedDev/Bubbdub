@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 3 of 8 (Server API Core)
-Plan: 4 of 5
-Status: In progress
-Last activity: 2026-01-24 — Completed 03-04-PLAN.md
+Plan: 5 of 5
+Status: Phase complete
+Last activity: 2026-01-24 — Completed 03-05-PLAN.md
 
-Progress: [██████░░░░] 60%
+Progress: [██████░░░░] 65%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 13
+- Total plans completed: 14
 - Average duration: 2min
-- Total execution time: 0.53 hours
+- Total execution time: 0.55 hours
 
 **By Phase:**
 
@@ -29,10 +29,10 @@ Progress: [██████░░░░] 60%
 |-------|-------|-------|----------|
 | 01-foundation | 5/7 | 16min | 3min |
 | 02-credit-system | 4/4 | 8min | 2min |
-| 03-server-api-core | 4/5 | 8min | 2min |
+| 03-server-api-core | 5/5 | 9min | 2min |
 
 **Recent Trend:**
-- Last 5 plans: 2min, 2min, 2min, 2min, 2min
+- Last 5 plans: 2min, 2min, 2min, 2min, 1min
 - Trend: Consistent high efficiency
 
 *Updated after each plan completion*
@@ -130,6 +130,12 @@ Recent decisions affecting current work:
 - Optional OPENROUTER_API_KEY for development flexibility - server starts without it
 - SHA-256 image hashing enables cache validation without storing images
 
+**From 03-05 (Complete Extraction Flow):**
+- Trigger extraction asynchronously when all panels uploaded (don't block response)
+- Deduct 2 credits for cached chapter access immediately on session creation
+- Clear panel buffers after extraction completes to free memory
+- Extraction errors update session status to 'failed' with error message
+
 ### Pending Todos
 
 None yet.
@@ -163,9 +169,15 @@ None yet.
 - Credit schema and service from 02-01 complete (migration ready for application)
 - Signup bonus integration from 02-02 complete (awards 50 credits on signup)
 - Phase 2 Credit System complete (all 4 plans done)
+- Phase 3 Server API Core complete (all 5 plans done)
+  - Cache schema with JSONB storage
+  - Session infrastructure with auto-expiration
+  - Three extraction API endpoints
+  - OpenRouter vision integration
+  - Complete extraction flow with automatic triggers
 
 ## Session Continuity
 
-Last session: 2026-01-24T15:37:15Z
-Stopped at: Completed 03-04-PLAN.md
+Last session: 2026-01-24T15:42:08Z
+Stopped at: Completed 03-05-PLAN.md
 Resume file: None
