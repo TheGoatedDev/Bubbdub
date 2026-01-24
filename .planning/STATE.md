@@ -71,6 +71,10 @@ Recent decisions affecting current work:
 - Use playful, approachable tone in email copy per Bubbdub brand
 - Inline styles in email templates required for email client compatibility
 
+**From 01-05 (Email Verification):**
+- Use void keyword before sendVerificationEmail to prevent timing attacks
+- Enable auto sign-in after verification for better UX
+
 **From 01-06 (Password Reset):**
 - Password reset uses void keyword to prevent timing attacks (same pattern as email verification)
 - All auth email callbacks use void keyword for consistent response times
