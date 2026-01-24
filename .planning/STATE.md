@@ -10,9 +10,9 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 4 of 8 (Server Hardening)
-Plan: 3 of 3
+Plan: 1 of 3
 Status: In progress
-Last activity: 2026-01-24 — Completed 04-03-PLAN.md
+Last activity: 2026-01-24 — Completed 04-01-PLAN.md
 
 Progress: [████████░░] 76%
 
@@ -21,7 +21,7 @@ Progress: [████████░░] 76%
 **Velocity:**
 - Total plans completed: 15
 - Average duration: 2min
-- Total execution time: 0.58 hours
+- Total execution time: 0.61 hours
 
 **By Phase:**
 
@@ -30,10 +30,10 @@ Progress: [████████░░] 76%
 | 01-foundation | 5/7 | 16min | 3min |
 | 02-credit-system | 4/4 | 8min | 2min |
 | 03-server-api-core | 5/5 | 9min | 2min |
-| 04-server-hardening | 1/3 | 2min | 2min |
+| 04-server-hardening | 1/3 | 3min | 3min |
 
 **Recent Trend:**
-- Last 5 plans: 2min, 2min, 2min, 1min, 2min
+- Last 5 plans: 2min, 2min, 1min, 2min, 3min
 - Trend: Consistent high efficiency
 
 *Updated after each plan completion*
@@ -137,11 +137,13 @@ Recent decisions affecting current work:
 - Clear panel buffers after extraction completes to free memory
 - Extraction errors update session status to 'failed' with error message
 
-**From 04-03 (Validation Enhancement):**
-- Apply Zod refine() after min/max constraints to maintain type safety
-- Return 415 for invalid file types, 413 for size violations per REST standards
-- Include specific details in JSON parse errors for debugging
-- Consistent error response structure with error and message fields
+**From 04-01 (Rate Limiting):**
+- Rate limit before requireAuth middleware (cheap operations first)
+- Per-endpoint limits: 30/min session creation, 60/min upload, 120/min status
+- Per-user keying via user ID from authenticated session
+- IETF RateLimit headers (draft-8) over legacy X-RateLimit-* headers
+- In-memory rate limit storage for v1 (acceptable restarts)
+- Helpful verbosity in rate limit errors with retry-after timing
 
 ### Pending Todos
 
@@ -185,6 +187,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-24T17:09:54Z
-Stopped at: Completed 04-03-PLAN.md
+Last session: 2026-01-24T17:11:10Z
+Stopped at: Completed 04-01-PLAN.md
 Resume file: None
