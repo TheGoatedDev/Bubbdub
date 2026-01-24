@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import {
   checkBalanceForChapter,
   deductCredits,
@@ -5,126 +6,172 @@ import {
   InsufficientCreditsError,
   type ChapterMetadata,
 } from './credits.js';
+import {
+  buildCacheKey,
+  getCachedChapter,
+  isChapterCached,
+  storeChapterCache,
+  type ChapterCacheResult,
+} from './cache.js';
+import { extractDialogFromImage, MODEL_VERSION } from './openrouter.js';
+import type { DialogBox, PanelExtraction } from '../db/schema.js';
 
 /**
  * Chapter identification for cache lookups
  */
 export interface ChapterIdentifier {
   platform: 'webtoon' | 'tapas' | 'mangadex';
-  mangaTitle: string;
-  chapterNumber: string;
+  series: string;
+  chapter: string;
   sourceUrl: string;
 }
 
 /**
- * Result of dubbing operation
+ * Panel data for extraction
  */
-export interface DubResult {
+export interface PanelData {
+  panelIndex: number;
+  imageBuffer: Buffer;
+  mimeType: string;
+}
+
+/**
+ * Result of chapter extraction
+ */
+export interface ExtractionResult {
   success: boolean;
-  dialogs: string[];        // Extracted dialog text
+  cached: boolean;
+  extractions: PanelExtraction[];
   creditsDeducted: number;
   newBalance: number;
-  cached: boolean;
 }
 
 /**
- * Stub for cache lookup (to be implemented in Phase 3)
- * Returns true if chapter has been previously extracted
+ * Extract dialog from a single panel image
  */
-async function isChapterCached(_chapter: ChapterIdentifier): Promise<boolean> {
-  // TODO: Implement cache lookup in Phase 3
-  // For now, always returns false (new chapter)
-  return false;
-}
+export async function extractPanelDialog(
+  imageBuffer: Buffer,
+  mimeType: string,
+  panelIndex: number
+): Promise<PanelExtraction> {
+  // Generate image hash
+  const imageHash = crypto
+    .createHash('sha256')
+    .update(imageBuffer)
+    .digest('hex');
 
-/**
- * Stub for chapter extraction (to be implemented in Phase 3)
- * Extracts dialog from chapter images using AI
- */
-async function extractChapterDialogs(_chapter: ChapterIdentifier): Promise<string[]> {
-  // TODO: Implement AI extraction in Phase 3
-  // For now, returns placeholder
-  throw new Error('Extraction not implemented - will be added in Phase 3');
-}
-
-/**
- * Get cost preview for a chapter before dubbing
- * Call this to show user the cost before they commit
- */
-export async function getChapterCostPreview(
-  userId: string,
-  chapter: ChapterIdentifier,
-): Promise<{
-  cost: number;
-  cached: boolean;
-  balance: number;
-  canAfford: boolean;
-  message: string;
-}> {
-  const cached = await isChapterCached(chapter);
-  const cost = getChapterCost(cached);
-  const check = await checkBalanceForChapter(userId, cached);
-
-  const costLabel = cached ? 'cached' : 'new';
-  const message = check.hasEnough
-    ? `This chapter: ${cost} credits (${costLabel})`
-    : `Insufficient credits. Need ${cost}, have ${check.balance}.`;
+  // Call AI for extraction
+  const dialogs = await extractDialogFromImage(imageBuffer, mimeType);
 
   return {
-    cost,
-    cached,
-    balance: check.balance,
-    canAfford: check.hasEnough,
-    message,
+    panelIndex,
+    imageHash,
+    dialogs,
   };
 }
 
 /**
- * Dub a chapter with credit integration
+ * Process a complete chapter extraction
  *
- * Flow:
- * 1. Check if chapter is cached
- * 2. Pre-check user balance
- * 3. If insufficient, throw InsufficientCreditsError
- * 4. Extract dialogs (expensive AI operation)
- * 5. Deduct credits only after successful extraction
- * 6. Return result with new balance
+ * This is the main entry point for chapter processing:
+ * 1. Check cache first
+ * 2. If not cached, extract all panels
+ * 3. Store results in cache
+ * 4. Deduct credits
  */
-export async function dubChapter(
+export async function processChapterExtraction(
   userId: string,
   chapter: ChapterIdentifier,
-): Promise<DubResult> {
-  // 1. Check cache status
-  const cached = await isChapterCached(chapter);
-  const cost = getChapterCost(cached);
+  panels: PanelData[]
+): Promise<ExtractionResult> {
+  const cacheKey = buildCacheKey(chapter.platform, chapter.series, chapter.chapter);
 
-  // 2. Pre-check balance before expensive operation
-  const balanceCheck = await checkBalanceForChapter(userId, cached);
+  // 1. Check if already cached
+  const cached = await getCachedChapter(cacheKey);
+  if (cached) {
+    // Return cached results (credits deducted later by caller)
+    return {
+      success: true,
+      cached: true,
+      extractions: cached.extractions,
+      creditsDeducted: 0,
+      newBalance: 0, // Caller should check balance separately
+    };
+  }
+
+  // 2. Pre-check balance before expensive extraction
+  const cost = getChapterCost(false); // New chapter
+  const balanceCheck = await checkBalanceForChapter(userId, false);
 
   if (!balanceCheck.hasEnough) {
     throw new InsufficientCreditsError(balanceCheck.balance, cost);
   }
 
-  // 3. Perform extraction (expensive, not in transaction)
-  // This is the AI call that takes time and costs money
-  const dialogs = await extractChapterDialogs(chapter);
+  // 3. Extract all panels
+  // Sort panels by index to ensure consistent order
+  const sortedPanels = [...panels].sort((a, b) => a.panelIndex - b.panelIndex);
 
-  // 4. Deduct credits AFTER successful extraction (post-deduct pattern)
+  const extractions: PanelExtraction[] = [];
+  for (const panel of sortedPanels) {
+    const extraction = await extractPanelDialog(
+      panel.imageBuffer,
+      panel.mimeType,
+      panel.panelIndex
+    );
+    extractions.push(extraction);
+  }
+
+  // 4. Store in cache
+  await storeChapterCache({
+    cacheKey,
+    extractions,
+    createdBy: userId,
+    modelVersion: MODEL_VERSION,
+  });
+
+  // 5. Deduct credits after successful extraction (post-deduct pattern)
   const metadata: ChapterMetadata = {
-    mangaTitle: chapter.mangaTitle,
-    chapterNumber: chapter.chapterNumber,
+    mangaTitle: chapter.series,
+    chapterNumber: chapter.chapter,
     platform: chapter.platform,
     sourceUrl: chapter.sourceUrl,
-    cached,
+    cached: false,
   };
 
   const newBalance = await deductCredits(userId, cost, metadata);
 
   return {
     success: true,
-    dialogs,
+    cached: false,
+    extractions,
     creditsDeducted: cost,
     newBalance,
-    cached,
   };
 }
+
+/**
+ * Get cached extraction results if available
+ */
+export async function getCachedExtractionResults(
+  platform: string,
+  series: string,
+  chapter: string
+): Promise<ChapterCacheResult | null> {
+  const cacheKey = buildCacheKey(platform, series, chapter);
+  return getCachedChapter(cacheKey);
+}
+
+/**
+ * Check if a chapter is cached
+ */
+export async function checkChapterCached(
+  platform: string,
+  series: string,
+  chapter: string
+): Promise<boolean> {
+  const cacheKey = buildCacheKey(platform, series, chapter);
+  return isChapterCached(cacheKey);
+}
+
+// Re-export for convenience
+export { InsufficientCreditsError };
