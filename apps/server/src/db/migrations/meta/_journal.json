@@ -8,6 +8,13 @@
       "when": 1769257066803,
       "tag": "0000_white_loa",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1769260052391,
+      "tag": "0001_wandering_quentin_quire",
+      "breakpoints": true
     }
   ]
 }
