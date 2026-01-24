@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 3 of 8 (Server API Core)
-Plan: 2 of 4
+Plan: 3 of 5
 Status: In progress
-Last activity: 2026-01-24 — Completed 03-02-PLAN.md
+Last activity: 2026-01-24 — Completed 03-03-PLAN.md
 
-Progress: [██████░░░░] 64%
+Progress: [██████░░░░] 60%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 11
+- Total plans completed: 12
 - Average duration: 2min
-- Total execution time: 0.47 hours
+- Total execution time: 0.50 hours
 
 **By Phase:**
 
@@ -29,10 +29,10 @@ Progress: [██████░░░░] 64%
 |-------|-------|-------|----------|
 | 01-foundation | 5/7 | 16min | 3min |
 | 02-credit-system | 4/4 | 8min | 2min |
-| 03-server-api-core | 2/4 | 4min | 2min |
+| 03-server-api-core | 3/5 | 6min | 2min |
 
 **Recent Trend:**
-- Last 5 plans: 2min, 1min, 2min, 2min, 2min
+- Last 5 plans: 1min, 2min, 2min, 2min, 2min
 - Trend: Consistent high efficiency
 
 *Updated after each plan completion*
@@ -117,6 +117,12 @@ Recent decisions affecting current work:
 - Single file per request aligns with parallel upload workflow
 - 10MB file size limit accommodates high-resolution manga panels
 
+**From 03-03 (Extraction API Routes):**
+- Cached chapters return results immediately on session creation (no upload needed)
+- 402 Payment Required for insufficient credits with balance details
+- Panel buffers stored in session via storePanelData for later processing
+- File cleanup in finally block to prevent orphaned files
+
 ### Pending Todos
 
 None yet.
@@ -148,6 +154,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-24T15:31:13Z
-Stopped at: Completed 03-02-PLAN.md
+Last session: 2026-01-24T15:36:45Z
+Stopped at: Completed 03-03-PLAN.md
 Resume file: None
