@@ -26,8 +26,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [x] **SERV-01**: Server receives images from extension and returns extracted dialog
 - [x] **SERV-02**: Server caches extraction results keyed by content identifier (platform + chapter)
-- [ ] **SERV-03**: Server rate limits requests per user and per IP
-- [ ] **SERV-04**: Server rejects images larger than 5MB
+- [x] **SERV-03**: Server rate limits requests per user and per IP
+- [x] **SERV-04**: Server rejects images larger than 5MB
 
 ### Extension
 
@@ -95,8 +95,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CRED-04 | Phase 2 | Complete |
 | SERV-01 | Phase 3 | Complete |
 | SERV-02 | Phase 3 | Complete |
-| SERV-03 | Phase 4 | Pending |
-| SERV-04 | Phase 4 | Pending |
+| SERV-03 | Phase 4 | Complete |
+| SERV-04 | Phase 4 | Complete |
 | EXT-01 | Phase 5 | Pending |
 | EXT-02 | Phase 6 | Pending |
 | EXT-03 | Phase 5 | Pending |

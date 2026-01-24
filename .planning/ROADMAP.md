@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Foundation** - Database schema and authentication system
 - [x] **Phase 2: Credit System** - Credit tracking and transaction management
 - [x] **Phase 3: Server API Core** - Dialog extraction and content caching
-- [ ] **Phase 4: Server Hardening** - Rate limiting and request validation
+- [x] **Phase 4: Server Hardening** - Rate limiting and request validation
 - [ ] **Phase 5: Extension Auth Integration** - Extension-server authentication flow
 - [ ] **Phase 6: Extension Server Migration** - Replace client-side LLM with server calls
 - [ ] **Phase 7: Web App Foundation** - Landing page and settings UI
@@ -91,9 +91,9 @@ Plans:
 **Plans**: 3 plans in 1 wave
 
 Plans:
-- [ ] 04-01-PLAN.md — Rate limiting middleware with per-endpoint limits
-- [ ] 04-02-PLAN.md — File validation with magic bytes and dimension checks
-- [ ] 04-03-PLAN.md — Enhanced Zod schemas with strict whitespace handling
+- [x] 04-01-PLAN.md — Rate limiting middleware with per-endpoint limits
+- [x] 04-02-PLAN.md — File validation with magic bytes and dimension checks
+- [x] 04-03-PLAN.md — Enhanced Zod schemas with strict whitespace handling
 
 ### Phase 5: Extension Auth Integration
 **Goal**: Extension can authenticate users with server
@@ -161,7 +161,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 1. Foundation | 7/7 | ✅ Complete | 2026-01-24 |
 | 2. Credit System | 4/4 | ✅ Complete | 2026-01-24 |
 | 3. Server API Core | 5/5 | ✅ Complete | 2026-01-24 |
-| 4. Server Hardening | 0/3 | Not started | - |
+| 4. Server Hardening | 3/3 | ✅ Complete | 2026-01-24 |
 | 5. Extension Auth Integration | 0/TBD | Not started | - |
 | 6. Extension Server Migration | 0/TBD | Not started | - |
 | 7. Web App Foundation | 0/TBD | Not started | - |
