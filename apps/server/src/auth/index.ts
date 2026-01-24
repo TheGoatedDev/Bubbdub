@@ -47,19 +47,6 @@ export const auth = betterAuth({
       clientSecret: env.discordClientSecret,
       // Better Auth automatically requests email and identify scopes
       // The identify scope includes avatar and username
-      // Map Discord profile to user data with custom fields
-      mapProfileToUser: (profile) => {
-        return {
-          email: profile.email,
-          name: profile.username,
-          image: profile.avatar
-            ? `https://cdn.discordapp.com/avatars/${profile.id}/${profile.avatar}.png`
-            : undefined,
-          // Custom fields for Discord OAuth users
-          displayName: profile.username,
-          signupSource: 'discord',
-        };
-      },
     },
   },
 
@@ -85,6 +72,28 @@ export const auth = betterAuth({
       deletedAt: {
         type: 'date',
         required: false,
+      },
+    },
+  },
+
+  // Database hooks to set custom fields on user creation
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          // Detect signup source:
+          // - OAuth signups have user.name set (from provider)
+          // - Email/password signups have no name initially
+          const isOAuthSignup = !!user.name;
+
+          return {
+            data: {
+              ...user,
+              displayName: user.name || null,
+              signupSource: isOAuthSignup ? 'discord' : 'email',
+            },
+          };
+        },
       },
     },
   },
