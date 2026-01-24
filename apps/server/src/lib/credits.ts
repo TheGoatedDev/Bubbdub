@@ -204,3 +204,68 @@ export async function verifyUserBalance(userId: string): Promise<{
     match: stored === computed,
   };
 }
+
+// Credit cost constants (per CONTEXT.md)
+export const CREDIT_COSTS = {
+  NEW_CHAPTER: 4,     // First extraction of a chapter (no cache)
+  CACHED_CHAPTER: 2,  // Re-reading already extracted chapter
+} as const;
+
+/**
+ * Get the credit cost for dubbing a chapter
+ * @param cached - Whether the chapter has been previously extracted
+ * @returns Cost in credits (4 for new, 2 for cached)
+ */
+export function getChapterCost(cached: boolean): number {
+  return cached ? CREDIT_COSTS.CACHED_CHAPTER : CREDIT_COSTS.NEW_CHAPTER;
+}
+
+/**
+ * Check if user has enough credits to dub a chapter
+ * Returns detailed result for pre-check before starting extraction
+ */
+export interface BalanceCheck {
+  hasEnough: boolean;
+  balance: number;
+  cost: number;
+  cached: boolean;
+  shortfall?: number;  // How many credits short (only if hasEnough is false)
+}
+
+export async function checkBalanceForChapter(
+  userId: string,
+  cached: boolean,
+): Promise<BalanceCheck> {
+  const balance = await getUserBalance(userId);
+  const cost = getChapterCost(cached);
+  const hasEnough = balance >= cost;
+
+  return {
+    hasEnough,
+    balance,
+    cost,
+    cached,
+    shortfall: hasEnough ? undefined : cost - balance,
+  };
+}
+
+/**
+ * Error class for insufficient credits
+ * Includes helpful information for UI error display
+ */
+export class InsufficientCreditsError extends Error {
+  public readonly balance: number;
+  public readonly cost: number;
+  public readonly shortfall: number;
+
+  constructor(balance: number, cost: number) {
+    super(
+      `Insufficient credits. You need ${cost} credits but only have ${balance}. ` +
+      `Visit your account page to view your credit balance.`
+    );
+    this.name = 'InsufficientCreditsError';
+    this.balance = balance;
+    this.cost = cost;
+    this.shortfall = cost - balance;
+  }
+}
