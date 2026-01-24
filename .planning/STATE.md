@@ -60,6 +60,12 @@ Recent decisions affecting current work:
 - Track signupSource to distinguish email vs Discord registrations
 - drizzle-kit push:pg for dev, generate:pg for production migrations
 
+**From 01-03 (Better Auth Integration):**
+- Better Auth mounted before express.json() to preserve raw request body
+- 30-day session expiration with 24-hour update age
+- Rate limiting at 10 requests per minute on auth endpoints
+- Custom user fields (displayName, signupSource, deletedAt) configured in Better Auth
+
 **From 01-04 (Email Infrastructure):**
 - Configure JSX compilation in server TypeScript config for React Email templates
 - Use playful, approachable tone in email copy per Bubbdub brand
@@ -74,6 +80,11 @@ None yet.
 **From 01-02:**
 - ⚠️ DATABASE_URL must be configured before auth can function (user setup required)
 
+**From 01-03:**
+- ⚠️ BETTER_AUTH_SECRET and BETTER_AUTH_URL must be configured before auth endpoints work (user setup required)
+  - Generate secret with: openssl rand -base64 32
+  - Set BETTER_AUTH_URL to server URL (e.g., http://localhost:3001)
+
 **From 01-04:**
 - ⚠️ RESEND_API_KEY must be configured before email sending works (user setup required)
   - Sign up at resend.com, create API key, verify domain bubbdub.com
@@ -83,6 +94,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-24T01:33:50Z
-Stopped at: Completed 01-04-PLAN.md
+Last session: 2026-01-24T01:34:45Z
+Stopped at: Completed 01-03-PLAN.md
 Resume file: None
