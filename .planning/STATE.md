@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-24)
 
 **Core value:** Users can read manga and hear dialog spoken aloud without manual effort — the system extracts text from panels and dubs it automatically.
-**Current focus:** Phase 4 - Server Hardening
+**Current focus:** Phase 5 - Extension Auth Integration
 
 ## Current Position
 
-Phase: 4 of 8 (Server Hardening)
-Plan: 3 of 3
-Status: Phase verified complete
-Last activity: 2026-01-24 — Phase 4 verified (13/13 must-haves passed)
+Phase: 5 of 8 (Extension Auth Integration)
+Plan: 1 of 6
+Status: In progress
+Last activity: 2026-01-24 — Completed 05-01-PLAN.md
 
-Progress: [████████░░] 80%
+Progress: [█████████░] 84%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 17
+- Total plans completed: 18
 - Average duration: 2min
-- Total execution time: 0.68 hours
+- Total execution time: 0.72 hours
 
 **By Phase:**
 
@@ -31,9 +31,10 @@ Progress: [████████░░] 80%
 | 02-credit-system | 4/4 | 8min | 2min |
 | 03-server-api-core | 5/5 | 9min | 2min |
 | 04-server-hardening | 3/3 | 7min | 2min |
+| 05-extension-auth-integration | 1/6 | 2min | 2min |
 
 **Recent Trend:**
-- Last 5 plans: 2min, 1min, 2min, 3min, 2min
+- Last 5 plans: 1min, 2min, 3min, 2min, 2min
 - Trend: Consistent high efficiency
 
 *Updated after each plan completion*
@@ -153,6 +154,13 @@ Recent decisions affecting current work:
 - Defense-in-depth: multer stream rejection + magic bytes + dimension check
 - Error messages include actual detected values for helpful debugging
 
+**From 05-01 (Auth Storage Foundation):**
+- Use chrome.storage.local for token persistence (survives browser restarts and service worker termination)
+- Validate token expiry in getAuthToken() for automatic staleness detection
+- Let errors propagate without try/catch for simple storage operations (follows RESEARCH pattern)
+- Default 30-day token expiry matches Better Auth server session configuration
+- bubbdub_ key prefix for storage namespace isolation
+
 ### Pending Todos
 
 None yet.
@@ -197,9 +205,13 @@ None yet.
   - File validation with magic bytes and dimensions
   - Strict Zod schemas with whitespace rejection
   - Enhanced error middleware with correct HTTP status codes
+- 05-01 Auth Storage Foundation complete
+  - TypeScript types for auth storage schema
+  - Five storage helper functions with automatic expiry validation
+  - chrome.storage.local integration with error propagation pattern
 
 ## Session Continuity
 
-Last session: 2026-01-24T17:23:00Z
-Stopped at: Phase 4 verified complete
+Last session: 2026-01-24T18:21:15Z
+Stopped at: Completed 05-01-PLAN.md
 Resume file: None
