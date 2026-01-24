@@ -86,7 +86,7 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. User hitting rate limit receives clear error message with retry timing
   2. Server rejects images larger than 5MB with validation error
-  3. Anonymous requests are rate-limited separately from authenticated users
+  3. Unauthenticated requests are blocked with 401 (auth required for extraction endpoints)
   4. Rate limit resets correctly after cooldown period expires
 **Plans**: 3 plans in 1 wave
 
