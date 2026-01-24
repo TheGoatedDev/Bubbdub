@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 3 of 8 (Server API Core)
-Plan: 3 of 5
+Plan: 4 of 5
 Status: In progress
-Last activity: 2026-01-24 — Completed 03-03-PLAN.md
+Last activity: 2026-01-24 — Completed 03-04-PLAN.md
 
 Progress: [██████░░░░] 60%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 12
+- Total plans completed: 13
 - Average duration: 2min
-- Total execution time: 0.50 hours
+- Total execution time: 0.53 hours
 
 **By Phase:**
 
@@ -29,10 +29,10 @@ Progress: [██████░░░░] 60%
 |-------|-------|-------|----------|
 | 01-foundation | 5/7 | 16min | 3min |
 | 02-credit-system | 4/4 | 8min | 2min |
-| 03-server-api-core | 3/5 | 6min | 2min |
+| 03-server-api-core | 4/5 | 8min | 2min |
 
 **Recent Trend:**
-- Last 5 plans: 1min, 2min, 2min, 2min, 2min
+- Last 5 plans: 2min, 2min, 2min, 2min, 2min
 - Trend: Consistent high efficiency
 
 *Updated after each plan completion*
@@ -123,6 +123,13 @@ Recent decisions affecting current work:
 - Panel buffers stored in session via storePanelData for later processing
 - File cleanup in finally block to prevent orphaned files
 
+**From 03-04 (OpenRouter Integration):**
+- Use Claude 3.5 Sonnet for vision capability (Mistral 14B lacks vision support)
+- Sequential panel extraction respects OpenRouter's 20 req/min rate limit
+- Post-deduct credits only after successful extraction (never charge for failed operations)
+- Optional OPENROUTER_API_KEY for development flexibility - server starts without it
+- SHA-256 image hashing enables cache validation without storing images
+
 ### Pending Todos
 
 None yet.
@@ -146,6 +153,11 @@ None yet.
   - Create Discord app at https://discord.com/developers/applications
   - Add redirect URI: http://localhost:3001/api/auth/callback/discord
 
+**From 03-04:**
+- OPENROUTER_API_KEY must be configured before dialog extraction works (user setup required)
+  - Sign up at https://openrouter.ai/keys, create API key
+  - Server starts without key, but extraction endpoints fail with clear error
+
 **Resolved:**
 - Server package from 01-01 Express app and health endpoint complete (01-01 done)
 - Credit schema and service from 02-01 complete (migration ready for application)
@@ -154,6 +166,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-24T15:36:45Z
-Stopped at: Completed 03-03-PLAN.md
+Last session: 2026-01-24T15:37:15Z
+Stopped at: Completed 03-04-PLAN.md
 Resume file: None
