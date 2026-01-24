@@ -12,7 +12,7 @@ Transform Bubbdub from a client-side Chrome extension into a full SaaS platform.
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation** - Database schema and authentication system
+- [x] **Phase 1: Foundation** - Database schema and authentication system
 - [ ] **Phase 2: Credit System** - Credit tracking and transaction management
 - [ ] **Phase 3: Server API Core** - Dialog extraction and content caching
 - [ ] **Phase 4: Server Hardening** - Rate limiting and request validation
@@ -36,13 +36,13 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 7 plans in 3 waves
 
 Plans:
-- [ ] 01-01-PLAN.md — Server package setup with ESM and Express
-- [ ] 01-02-PLAN.md — Database schema with Drizzle ORM
-- [ ] 01-03-PLAN.md — Better Auth integration with email/password
-- [ ] 01-04-PLAN.md — Email infrastructure with Resend and React Email
-- [ ] 01-05-PLAN.md — Email verification flow
-- [ ] 01-06-PLAN.md — Password reset flow
-- [ ] 01-07-PLAN.md — Discord OAuth with profile import
+- [x] 01-01-PLAN.md — Server package setup with ESM and Express
+- [x] 01-02-PLAN.md — Database schema with Drizzle ORM
+- [x] 01-03-PLAN.md — Better Auth integration with email/password
+- [x] 01-04-PLAN.md — Email infrastructure with Resend and React Email
+- [x] 01-05-PLAN.md — Email verification flow
+- [x] 01-06-PLAN.md — Password reset flow
+- [x] 01-07-PLAN.md — Discord OAuth with profile import
 
 ### Phase 2: Credit System
 **Goal**: Credit tracking and transaction history are working
@@ -149,7 +149,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/7 | Planned | - |
+| 1. Foundation | 7/7 | ✅ Complete | 2026-01-24 |
 | 2. Credit System | 0/TBD | Not started | - |
 | 3. Server API Core | 0/TBD | Not started | - |
 | 4. Server Hardening | 0/TBD | Not started | - |
