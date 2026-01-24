@@ -2,6 +2,7 @@ import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { db } from '../db/index.js';
 import { env } from '../env.js';
+import { sendVerificationEmail, sendPasswordResetEmail } from '../emails/index.js';
 
 export const auth = betterAuth({
   secret: env.betterAuthSecret,
@@ -23,8 +24,21 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
-    // Email verification will be added in Plan 05
-    // Password reset will be added in Plan 06
+    sendResetPassword: async ({ user, url }) => {
+      // CRITICAL: Use void to prevent timing attacks
+      // Don't await - return immediately regardless of email success
+      void sendPasswordResetEmail(user.email, url);
+    },
+  },
+
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url }) => {
+      // CRITICAL: Use void to prevent timing attacks
+      // Don't await - return immediately regardless of email success
+      void sendVerificationEmail(user.email, url);
+    },
   },
 
   // Additional user fields to store
