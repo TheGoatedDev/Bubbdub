@@ -85,6 +85,24 @@ export class PlaybackController {
   }
 
   /**
+   * Get total estimated duration for the current panel's dialogs (in milliseconds)
+   */
+  getCurrentPanelDuration(): number {
+    const item = this.queue[this.currentPanelIndex];
+    if (!item) return 0;
+    return item.dialogs.reduce((sum, d) => sum + (d.estimatedDuration ?? 0), 0);
+  }
+
+  /**
+   * Get total estimated duration for a specific panel by index (in milliseconds)
+   */
+  getPanelDuration(panelIndex: number): number {
+    const item = this.queue[panelIndex];
+    if (!item) return 0;
+    return item.dialogs.reduce((sum, d) => sum + (d.estimatedDuration ?? 0), 0);
+  }
+
+  /**
    * Get current dialog
    */
   getCurrentDialog(): ProcessedDialog | null {

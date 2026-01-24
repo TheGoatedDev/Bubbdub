@@ -8,7 +8,7 @@ import { createPanelDetector, observePanels, type ObserverControls } from '../sh
 import { likelyHasDialog } from '../shared/image-capturer';
 import { PlaybackUI } from '../shared/playback-ui';
 import { preloadChapter, createStartButton } from '../shared/chapter-preloader';
-import { scrollToPanel } from '../shared/auto-scroller';
+import { scrollPanelOverDuration, type ScrollController } from '../shared/auto-scroller';
 import { processPanelsParallel } from '../shared/parallel-processor';
 import {
   requestDialogExtractionByUrl,
@@ -94,6 +94,7 @@ class TapasContent {
   private isTtsReady = false;
   private autoScrollEnabled = true;
   private selectedVoice: AvailableVoice | null = null;
+  private currentScrollController: ScrollController | null = null;
 
   constructor() {
     this.ttsEngine = new TTSEngine({
@@ -123,8 +124,16 @@ class TapasContent {
           progress: this.playbackController.getProgress(),
         });
       },
-      onPanelChange: (panel) => {
-        scrollToPanel(panel, this.autoScrollEnabled);
+      onPanelChange: (panel, index) => {
+        // Cancel any existing scroll animation
+        this.currentScrollController?.cancel();
+        // Start a new scroll animation based on dialog duration
+        const duration = this.playbackController.getPanelDuration(index);
+        this.currentScrollController = scrollPanelOverDuration(
+          panel,
+          duration,
+          this.autoScrollEnabled
+        );
       },
       onComplete: () => {
         console.log('[Bubbdub] Playback complete');
@@ -264,6 +273,17 @@ class TapasContent {
 
     // Start playback
     this.playbackController.play();
+
+    // Trigger scroll for initial panel
+    const initialPanel = this.playbackController.getCurrentPanel();
+    if (initialPanel && this.autoScrollEnabled) {
+      const duration = this.playbackController.getCurrentPanelDuration();
+      this.currentScrollController = scrollPanelOverDuration(
+        initialPanel,
+        duration,
+        this.autoScrollEnabled
+      );
+    }
 
     // Observe for dynamic changes (if chapter has infinite scroll)
     this.observerControls = observePanels(
@@ -412,6 +432,7 @@ class TapasContent {
   }
 
   stop(): void {
+    this.currentScrollController?.cancel();
     this.playbackController.stop();
   }
 
@@ -426,6 +447,7 @@ class TapasContent {
   destroy(): void {
     this.messageCleanup?.();
     this.observerControls?.cleanup();
+    this.currentScrollController?.cancel();
     this.ui.destroy();
     this.ttsEngine.stop();
     this.playbackController.clearQueue();
