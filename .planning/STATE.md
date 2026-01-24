@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 1 of 8 (Foundation)
-Plan: 2 of 7
+Plan: 4 of 7
 Status: In progress
-Last activity: 2026-01-24 — Completed 01-01-PLAN.md (Server Foundation)
+Last activity: 2026-01-24 — Completed 01-04-PLAN.md (Email Infrastructure)
 
-Progress: [███░░░░░░░] 28%
+Progress: [████░░░░░░] 36%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 2
-- Average duration: 4.5min
-- Total execution time: 0.15 hours
+- Total plans completed: 3
+- Average duration: 4min
+- Total execution time: 0.2 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01-foundation | 2/7 | 9min | 4.5min |
+| 01-foundation | 3/7 | 12min | 4min |
 
 **Recent Trend:**
-- Last 5 plans: 4min, 5min
-- Trend: Consistent velocity
+- Last 5 plans: 4min, 5min, 3min
+- Trend: Consistent velocity, slight improvement
 
 *Updated after each plan completion*
 
@@ -60,6 +60,11 @@ Recent decisions affecting current work:
 - Track signupSource to distinguish email vs Discord registrations
 - drizzle-kit push:pg for dev, generate:pg for production migrations
 
+**From 01-04 (Email Infrastructure):**
+- Configure JSX compilation in server TypeScript config for React Email templates
+- Use playful, approachable tone in email copy per Bubbdub brand
+- Inline styles in email templates required for email client compatibility
+
 ### Pending Todos
 
 None yet.
@@ -69,11 +74,15 @@ None yet.
 **From 01-02:**
 - ⚠️ DATABASE_URL must be configured before auth can function (user setup required)
 
+**From 01-04:**
+- ⚠️ RESEND_API_KEY must be configured before email sending works (user setup required)
+  - Sign up at resend.com, create API key, verify domain bubbdub.com
+
 **Resolved:**
 - ✅ Server package from 01-01 Express app and health endpoint complete (01-01 done)
 
 ## Session Continuity
 
-Last session: 2026-01-24T01:27:00Z
-Stopped at: Completed 01-01-PLAN.md
+Last session: 2026-01-24T01:33:50Z
+Stopped at: Completed 01-04-PLAN.md
 Resume file: None
