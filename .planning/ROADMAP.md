@@ -104,10 +104,15 @@ Plans:
   2. Extension includes valid auth token in all server requests
   3. Clicking extension icon redirects to web app instead of showing popup
   4. User can log out from web app and extension reflects logged-out state
-**Plans**: TBD
+**Plans**: 6 plans in 3 waves
 
 Plans:
-- [ ] TBD after planning
+- [ ] 05-01-PLAN.md — Auth storage types and helpers for chrome.storage.local
+- [ ] 05-02-PLAN.md — Server bearer token support and CORS for extensions
+- [ ] 05-03-PLAN.md — Icon state management (greyscale for logged out)
+- [ ] 05-04-PLAN.md — Auth manager with token refresh via chrome.alarms
+- [ ] 05-05-PLAN.md — Content script auth bridge for web app communication
+- [ ] 05-06-PLAN.md — Context menu with Logout, Settings, Account
 
 ### Phase 6: Extension Server Migration
 **Goal**: Extension uses server-side AI instead of client-side processing
@@ -162,7 +167,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 2. Credit System | 4/4 | ✅ Complete | 2026-01-24 |
 | 3. Server API Core | 5/5 | ✅ Complete | 2026-01-24 |
 | 4. Server Hardening | 3/3 | ✅ Complete | 2026-01-24 |
-| 5. Extension Auth Integration | 0/TBD | Not started | - |
+| 5. Extension Auth Integration | 0/6 | Not started | - |
 | 6. Extension Server Migration | 0/TBD | Not started | - |
 | 7. Web App Foundation | 0/TBD | Not started | - |
 | 8. Web App Account Management | 0/TBD | Not started | - |
