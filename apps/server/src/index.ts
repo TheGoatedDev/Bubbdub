@@ -3,6 +3,7 @@ import cors from "cors";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./auth/index.js";
 import { requireAuth } from "./middleware/require-auth.js";
+import { creditsRouter } from "./routes/credits.js";
 import { env } from "./env.js";
 
 // Validate environment at startup (fail fast)
@@ -37,6 +38,9 @@ app.get("/health", (req, res) => {
 app.get("/api/me", requireAuth, (req, res) => {
   res.json({ user: req.user, session: req.session });
 });
+
+// Credits API routes (all require authentication)
+app.use("/api/credits", creditsRouter);
 
 // Start server
 app.listen(env.port, () => {
