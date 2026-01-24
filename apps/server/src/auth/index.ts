@@ -1,4 +1,5 @@
 import { betterAuth } from 'better-auth';
+import { bearer } from 'better-auth/plugins';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { db } from '../db/index.js';
 import { env } from '../env.js';
@@ -119,4 +120,9 @@ export const auth = betterAuth({
     window: 60, // 1 minute
     max: 10, // 10 requests per minute
   },
+
+  // Enable bearer token authentication for Chrome extension
+  plugins: [
+    bearer(),
+  ],
 });
