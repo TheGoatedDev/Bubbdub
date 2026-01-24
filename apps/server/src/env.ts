@@ -16,4 +16,5 @@ export const env = {
   nodeEnv: getEnvVar('NODE_ENV', 'development'),
   // DATABASE_URL will be required in later plans when database is set up
   databaseUrl: getEnvVar('DATABASE_URL', 'postgresql://postgres:password@localhost:5432/bubbdub'),
+  resendApiKey: getEnvVar('RESEND_API_KEY'),
 } as const;
