@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./auth/index.js";
+import { requireAuth } from "./middleware/require-auth.js";
 import { env } from "./env.js";
 
 // Validate environment at startup (fail fast)
@@ -33,9 +34,8 @@ app.get("/health", (req, res) => {
 });
 
 // Protected route example (for testing)
-app.get("/api/me", async (req, res) => {
-  // Will be replaced with middleware in next task
-  res.json({ message: "Implement auth check" });
+app.get("/api/me", requireAuth, (req, res) => {
+  res.json({ user: req.user, session: req.session });
 });
 
 // Start server
