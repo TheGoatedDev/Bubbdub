@@ -70,10 +70,14 @@ Plans:
   2. Server checks cache before calling OpenRouter API
   3. Second user reading same manga panel pays 2 credits instead of 4 (cache hit)
   4. Server stores extraction results keyed by platform + chapter + panel identifier
-**Plans**: TBD
+**Plans**: 5 plans in 3 waves
 
 Plans:
-- [ ] TBD after planning
+- [ ] 03-01-PLAN.md — Cache schema and service for extraction results
+- [ ] 03-02-PLAN.md — Session store, validation, and upload middleware
+- [ ] 03-03-PLAN.md — Extraction API routes (sessions, upload, status)
+- [ ] 03-04-PLAN.md — OpenRouter vision API integration
+- [ ] 03-05-PLAN.md — Complete extraction flow with processing trigger
 
 ### Phase 4: Server Hardening
 **Goal**: Server protects against abuse and invalid requests
@@ -154,7 +158,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 |-------|----------------|--------|-----------|
 | 1. Foundation | 7/7 | ✅ Complete | 2026-01-24 |
 | 2. Credit System | 4/4 | ✅ Complete | 2026-01-24 |
-| 3. Server API Core | 0/TBD | Not started | - |
+| 3. Server API Core | 0/5 | Not started | - |
 | 4. Server Hardening | 0/TBD | Not started | - |
 | 5. Extension Auth Integration | 0/TBD | Not started | - |
 | 6. Extension Server Migration | 0/TBD | Not started | - |
