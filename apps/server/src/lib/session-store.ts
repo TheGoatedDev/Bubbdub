@@ -1,5 +1,12 @@
 import crypto from 'node:crypto';
 
+export interface PanelUploadData {
+  panelIndex: number;
+  imageBuffer: Buffer;
+  mimeType: string;
+  imageHash: string;
+}
+
 export interface SessionState {
   id: string;
   userId: string;
@@ -9,6 +16,7 @@ export interface SessionState {
   chapter: string;
   panelCount: number;
   uploadedPanels: Set<number>;
+  panelData: Map<number, PanelUploadData>;
   status: 'pending' | 'processing' | 'completed' | 'failed';
   error?: string;
   createdAt: Date;
@@ -21,7 +29,7 @@ class SessionStore {
   private sessions = new Map<string, SessionState>();
   private timeouts = new Map<string, NodeJS.Timeout>();
 
-  create(params: Omit<SessionState, 'id' | 'uploadedPanels' | 'status' | 'createdAt' | 'expiresAt'>): SessionState {
+  create(params: Omit<SessionState, 'id' | 'uploadedPanels' | 'panelData' | 'status' | 'createdAt' | 'expiresAt'>): SessionState {
     const id = crypto.randomUUID();
     const now = new Date();
 
@@ -29,6 +37,7 @@ class SessionStore {
       ...params,
       id,
       uploadedPanels: new Set(),
+      panelData: new Map(),
       status: 'pending',
       createdAt: now,
       expiresAt: new Date(now.getTime() + SESSION_TIMEOUT_MS),
@@ -57,6 +66,30 @@ class SessionStore {
 
     session.uploadedPanels.add(panelIndex);
     return true;
+  }
+
+  storePanelData(sessionId: string, data: PanelUploadData): boolean {
+    const session = this.sessions.get(sessionId);
+    if (!session) return false;
+
+    session.panelData.set(data.panelIndex, data);
+    session.uploadedPanels.add(data.panelIndex);
+    return true;
+  }
+
+  getPanelDataArray(sessionId: string): PanelUploadData[] {
+    const session = this.sessions.get(sessionId);
+    if (!session) return [];
+
+    return Array.from(session.panelData.values())
+      .sort((a, b) => a.panelIndex - b.panelIndex);
+  }
+
+  clearPanelData(sessionId: string): void {
+    const session = this.sessions.get(sessionId);
+    if (session) {
+      session.panelData.clear();
+    }
   }
 
   updateStatus(sessionId: string, status: SessionState['status'], error?: string): boolean {
