@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-01-24)
 
 **Core value:** Users can read manga and hear dialog spoken aloud without manual effort — the system extracts text from panels and dubs it automatically.
-**Current focus:** Phase 2 - Credit System
+**Current focus:** Phase 3 - Server API Core
 
 ## Current Position
 
 Phase: 2 of 8 (Credit System)
 Plan: 4 of 4
-Status: Phase complete
-Last activity: 2026-01-24 — Completed 02-04-PLAN.md (Cost Preview and Pre-Check)
+Status: Phase verified complete
+Last activity: 2026-01-24 — Phase 2 verified (4/4 must-haves passed)
 
-Progress: [███████░░░] 67%
+Progress: [██████░░░░] 60%
 
 ## Performance Metrics
 

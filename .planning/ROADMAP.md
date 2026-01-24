@@ -13,7 +13,7 @@ Transform Bubbdub from a client-side Chrome extension into a full SaaS platform.
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation** - Database schema and authentication system
-- [ ] **Phase 2: Credit System** - Credit tracking and transaction management
+- [x] **Phase 2: Credit System** - Credit tracking and transaction management
 - [ ] **Phase 3: Server API Core** - Dialog extraction and content caching
 - [ ] **Phase 4: Server Hardening** - Rate limiting and request validation
 - [ ] **Phase 5: Extension Auth Integration** - Extension-server authentication flow
@@ -56,10 +56,10 @@ Plans:
 **Plans**: 4 plans in 2 waves
 
 Plans:
-- [ ] 02-01-PLAN.md — Database schema and credit service with atomic operations
-- [ ] 02-02-PLAN.md — Signup bonus integration with Better Auth hooks
-- [ ] 02-03-PLAN.md — API endpoints for balance and transaction history
-- [ ] 02-04-PLAN.md — Cost preview and extraction integration
+- [x] 02-01-PLAN.md — Database schema and credit service with atomic operations
+- [x] 02-02-PLAN.md — Signup bonus integration with Better Auth hooks
+- [x] 02-03-PLAN.md — API endpoints for balance and transaction history
+- [x] 02-04-PLAN.md — Cost preview and extraction integration
 
 ### Phase 3: Server API Core
 **Goal**: Server can extract dialog from images and cache results
@@ -153,7 +153,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 7/7 | ✅ Complete | 2026-01-24 |
-| 2. Credit System | 0/4 | Not started | - |
+| 2. Credit System | 4/4 | ✅ Complete | 2026-01-24 |
 | 3. Server API Core | 0/TBD | Not started | - |
 | 4. Server Hardening | 0/TBD | Not started | - |
 | 5. Extension Auth Integration | 0/TBD | Not started | - |
