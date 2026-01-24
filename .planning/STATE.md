@@ -5,33 +5,34 @@
 See: .planning/PROJECT.md (updated 2026-01-24)
 
 **Core value:** Users can read manga and hear dialog spoken aloud without manual effort — the system extracts text from panels and dubs it automatically.
-**Current focus:** Phase 1 - Foundation
+**Current focus:** Phase 2 - Credit System
 
 ## Current Position
 
-Phase: 1 of 8 (Foundation)
-Plan: 7 of 7
-Status: Phase complete
-Last activity: 2026-01-24 — Completed 01-07-PLAN.md (Discord OAuth)
+Phase: 2 of 8 (Credit System)
+Plan: 1 of 3
+Status: In progress
+Last activity: 2026-01-24 — Completed 02-01-PLAN.md (Credit Schema and Service)
 
-Progress: [█████░░░░░] 50%
+Progress: [██████░░░░] 55%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 5
+- Total plans completed: 6
 - Average duration: 3min
-- Total execution time: 0.3 hours
+- Total execution time: 0.35 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation | 5/7 | 16min | 3min |
+| 02-credit-system | 1/3 | 2min | 2min |
 
 **Recent Trend:**
-- Last 5 plans: 4min, 5min, 3min, 2min, 2min
-- Trend: Accelerating, high efficiency
+- Last 5 plans: 5min, 3min, 2min, 2min, 2min
+- Trend: Consistent high efficiency
 
 *Updated after each plan completion*
 
@@ -84,6 +85,14 @@ Recent decisions affecting current work:
 - Detect OAuth signups by checking user.name presence (set by OAuth, null for email/password)
 - Copy Discord username to displayName, set signupSource to 'discord' for OAuth signups
 
+**From 02-01 (Credit Schema and Service):**
+- Integer type for credit amounts (10-100x faster than numeric for whole numbers)
+- Cached creditBalance on user table for fast reads, transactions table as source of truth
+- Compound index on (user_id, created_at DESC) for efficient transaction queries
+- Immutable ledger pattern: transactions are append-only, never modified
+- Atomic updates using sql template literal for UPDATE...SET balance = balance - cost
+- Rollback pattern: check balance after update, rollback if negative
+
 ### Pending Todos
 
 None yet.
@@ -109,9 +118,10 @@ None yet.
 
 **Resolved:**
 - ✅ Server package from 01-01 Express app and health endpoint complete (01-01 done)
+- ✅ Credit schema and service from 02-01 complete (migration ready for application)
 
 ## Session Continuity
 
-Last session: 2026-01-24T12:10:55Z
-Stopped at: Completed 01-07-PLAN.md
+Last session: 2026-01-24T13:08:19Z
+Stopped at: Completed 02-01-PLAN.md
 Resume file: None
