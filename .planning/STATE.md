@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 5 of 8 (Extension Auth Integration)
-Plan: 1 of 6
+Plan: 2 of 6
 Status: In progress
-Last activity: 2026-01-24 — Completed 05-01-PLAN.md
+Last activity: 2026-01-24 — Completed 05-02-PLAN.md
 
-Progress: [█████████░] 84%
+Progress: [█████████░] 85%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 18
+- Total plans completed: 19
 - Average duration: 2min
-- Total execution time: 0.72 hours
+- Total execution time: 0.75 hours
 
 **By Phase:**
 
@@ -31,10 +31,10 @@ Progress: [█████████░] 84%
 | 02-credit-system | 4/4 | 8min | 2min |
 | 03-server-api-core | 5/5 | 9min | 2min |
 | 04-server-hardening | 3/3 | 7min | 2min |
-| 05-extension-auth-integration | 1/6 | 2min | 2min |
+| 05-extension-auth-integration | 2/6 | 4min | 2min |
 
 **Recent Trend:**
-- Last 5 plans: 1min, 2min, 3min, 2min, 2min
+- Last 5 plans: 2min, 3min, 2min, 2min, 2min
 - Trend: Consistent high efficiency
 
 *Updated after each plan completion*
@@ -161,6 +161,13 @@ Recent decisions affecting current work:
 - Default 30-day token expiry matches Better Auth server session configuration
 - bubbdub_ key prefix for storage namespace isolation
 
+**From 05-02 (Server Bearer Token Support):**
+- Better Auth bearer plugin enables Authorization header authentication automatically
+- Environment-aware CORS: any chrome-extension:// in development, specific EXTENSION_ID in production
+- Keep credentials: true in CORS for cookie-based web app auth to continue working
+- Debug logging in development tracks whether auth came from Bearer token or Cookie
+- requireAuth middleware works transparently with both auth methods via fromNodeHeaders
+
 ### Pending Todos
 
 None yet.
@@ -209,9 +216,14 @@ None yet.
   - TypeScript types for auth storage schema
   - Five storage helper functions with automatic expiry validation
   - chrome.storage.local integration with error propagation pattern
+- 05-02 Server Bearer Token Support complete
+  - Better Auth bearer plugin for Authorization header support
+  - CORS configured for chrome-extension:// origins
+  - Dual authentication support (cookies for web, Bearer tokens for extension)
+  - Debug logging to track auth source
 
 ## Session Continuity
 
-Last session: 2026-01-24T18:21:15Z
-Stopped at: Completed 05-01-PLAN.md
+Last session: 2026-01-24T18:21:47Z
+Stopped at: Completed 05-02-PLAN.md
 Resume file: None
