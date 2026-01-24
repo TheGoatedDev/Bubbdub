@@ -17,4 +17,7 @@ export const env = {
   // DATABASE_URL will be required in later plans when database is set up
   databaseUrl: getEnvVar('DATABASE_URL', 'postgresql://postgres:password@localhost:5432/bubbdub'),
   resendApiKey: getEnvVar('RESEND_API_KEY'),
+  // Better Auth configuration
+  betterAuthSecret: getEnvVar('BETTER_AUTH_SECRET'),
+  betterAuthUrl: getEnvVar('BETTER_AUTH_URL'),
 } as const;
