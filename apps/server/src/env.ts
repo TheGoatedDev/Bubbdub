@@ -23,4 +23,14 @@ export const env = {
   // Discord OAuth configuration
   discordClientId: getEnvVar('DISCORD_CLIENT_ID'),
   discordClientSecret: getEnvVar('DISCORD_CLIENT_SECRET'),
+  // OpenRouter API for dialog extraction (optional for development)
+  openrouterApiKey: process.env.OPENROUTER_API_KEY || '',
 } as const;
+
+/**
+ * Check if AI extraction is configured
+ * Server will start without OPENROUTER_API_KEY, but extraction endpoints will fail
+ */
+export function isAiConfigured(): boolean {
+  return !!env.openrouterApiKey;
+}
