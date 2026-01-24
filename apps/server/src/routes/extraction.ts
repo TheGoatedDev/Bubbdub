@@ -3,6 +3,11 @@ import fs from 'node:fs/promises';
 import crypto from 'node:crypto';
 import { requireAuth } from '../middleware/require-auth.js';
 import { upload } from '../middleware/upload.js';
+import {
+  sessionCreateLimiter,
+  uploadLimiter,
+  statusLimiter,
+} from '../middleware/rate-limit.js';
 import { sessionStore, type SessionState, type PanelUploadData } from '../lib/session-store.js';
 import {
   buildCacheKey,
@@ -27,9 +32,6 @@ import {
 } from '../lib/extraction.js';
 
 export const extractionRouter = Router();
-
-// All extraction routes require authentication
-extractionRouter.use(requireAuth);
 
 /**
  * Trigger extraction asynchronously when all panels are uploaded
@@ -85,7 +87,7 @@ async function triggerExtraction(session: SessionState, userId: string): Promise
  * Body: { platform, series, chapter, panelCount }
  * Response: { sessionId, cached, cost } or { cached: true, results } if already cached
  */
-extractionRouter.post('/sessions', async (req: Request, res: Response) => {
+extractionRouter.post('/sessions', sessionCreateLimiter, requireAuth, async (req: Request, res: Response) => {
   // Validate request body
   const parseResult = createSessionSchema.safeParse(req.body);
   if (!parseResult.success) {
@@ -178,6 +180,8 @@ extractionRouter.post('/sessions', async (req: Request, res: Response) => {
  */
 extractionRouter.post(
   '/sessions/:sessionId/panels',
+  uploadLimiter,
+  requireAuth,
   upload.single('image'),
   async (req: Request, res: Response) => {
     const file = req.file;
@@ -286,7 +290,7 @@ extractionRouter.post(
  *
  * Response: { status, progress, results?, error? }
  */
-extractionRouter.get('/sessions/:sessionId/status', async (req: Request, res: Response) => {
+extractionRouter.get('/sessions/:sessionId/status', statusLimiter, requireAuth, async (req: Request, res: Response) => {
   // Validate sessionId param
   const paramResult = sessionIdParamSchema.safeParse(req.params);
   if (!paramResult.success) {
