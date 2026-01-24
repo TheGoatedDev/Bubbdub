@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 2 of 8 (Credit System)
-Plan: 2 of 3
-Status: In progress
-Last activity: 2026-01-24 — Completed 02-02-PLAN.md (Signup Bonus Integration)
+Plan: 4 of 4
+Status: Phase complete
+Last activity: 2026-01-24 — Completed 02-04-PLAN.md (Cost Preview and Pre-Check)
 
-Progress: [██████░░░░] 58%
+Progress: [███████░░░] 67%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 7
-- Average duration: 3min
-- Total execution time: 0.37 hours
+- Total plans completed: 9
+- Average duration: 2min
+- Total execution time: 0.40 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation | 5/7 | 16min | 3min |
-| 02-credit-system | 2/3 | 3min | 1.5min |
+| 02-credit-system | 4/4 | 8min | 2min |
 
 **Recent Trend:**
-- Last 5 plans: 3min, 2min, 2min, 2min, 1min
+- Last 5 plans: 2min, 2min, 2min, 1min, 2min
 - Trend: Consistent high efficiency
 
 *Updated after each plan completion*
@@ -98,6 +98,11 @@ Recent decisions affecting current work:
 - Error isolation: try/catch prevents credit failure from blocking signup
 - Auth side effects in after hooks pattern established
 
+**From 02-04 (Cost Preview and Pre-Check):**
+- Pre-check balance before starting expensive AI extraction operations
+- Post-deduct pattern: credits only deducted after successful extraction
+- InsufficientCreditsError includes balance, cost, shortfall for helpful UI messages
+
 ### Pending Todos
 
 None yet.
@@ -105,29 +110,30 @@ None yet.
 ### Blockers/Concerns
 
 **From 01-02:**
-- ⚠️ DATABASE_URL must be configured before auth can function (user setup required)
+- DATABASE_URL must be configured before auth can function (user setup required)
 
 **From 01-03:**
-- ⚠️ BETTER_AUTH_SECRET and BETTER_AUTH_URL must be configured before auth endpoints work (user setup required)
+- BETTER_AUTH_SECRET and BETTER_AUTH_URL must be configured before auth endpoints work (user setup required)
   - Generate secret with: openssl rand -base64 32
   - Set BETTER_AUTH_URL to server URL (e.g., http://localhost:3001)
 
 **From 01-04:**
-- ⚠️ RESEND_API_KEY must be configured before email sending works (user setup required)
+- RESEND_API_KEY must be configured before email sending works (user setup required)
   - Sign up at resend.com, create API key, verify domain bubbdub.com
 
 **From 01-07:**
-- ⚠️ DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET must be configured before Discord OAuth works (user setup required)
+- DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET must be configured before Discord OAuth works (user setup required)
   - Create Discord app at https://discord.com/developers/applications
   - Add redirect URI: http://localhost:3001/api/auth/callback/discord
 
 **Resolved:**
-- ✅ Server package from 01-01 Express app and health endpoint complete (01-01 done)
-- ✅ Credit schema and service from 02-01 complete (migration ready for application)
-- ✅ Signup bonus integration from 02-02 complete (awards 50 credits on signup)
+- Server package from 01-01 Express app and health endpoint complete (01-01 done)
+- Credit schema and service from 02-01 complete (migration ready for application)
+- Signup bonus integration from 02-02 complete (awards 50 credits on signup)
+- Phase 2 Credit System complete (all 4 plans done)
 
 ## Session Continuity
 
-Last session: 2026-01-24T13:14:00Z
-Stopped at: Completed 02-02-PLAN.md
+Last session: 2026-01-24T13:17:00Z
+Stopped at: Completed 02-04-PLAN.md (Phase 2 complete)
 Resume file: None
