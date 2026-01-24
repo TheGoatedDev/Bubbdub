@@ -41,6 +41,15 @@ export const auth = betterAuth({
     },
   },
 
+  socialProviders: {
+    discord: {
+      clientId: env.discordClientId,
+      clientSecret: env.discordClientSecret,
+      // Better Auth automatically requests email and identify scopes
+      // The identify scope includes avatar and username
+    },
+  },
+
   // Additional user fields to store
   user: {
     additionalFields: {
