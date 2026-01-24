@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, integer } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, boolean, integer, jsonb } from 'drizzle-orm/pg-core';
 
 // User table - Better Auth base + custom fields
 export const user = pgTable('user', {
@@ -88,3 +88,32 @@ export const transactions = pgTable('transactions', {
 // Create compound index for efficient user transaction queries
 // Note: Index will be created via migration, documented here for clarity
 // CREATE INDEX idx_transactions_user_created ON transactions(user_id, created_at DESC);
+
+// Dialog extraction types for cache storage
+export interface DialogBox {
+  text: string;
+  sequence: number;
+  type: 'speech' | 'thought' | 'narration' | 'sfx' | 'whisper' | 'shout';
+}
+
+export interface PanelExtraction {
+  panelIndex: number;
+  imageHash: string;
+  dialogs: DialogBox[];
+}
+
+// Chapter cache table - stores extraction results per chapter
+export const chapterCache = pgTable('chapter_cache', {
+  // Composite key: platform:series:chapter (e.g., "webtoon:tower-of-god:ep-523")
+  cacheKey: text('cache_key').primaryKey(),
+
+  // All panel extractions as JSON blob (atomic chapter storage)
+  extractions: jsonb('extractions').$type<PanelExtraction[]>().notNull(),
+
+  // Provenance metadata
+  createdBy: text('created_by').notNull().references(() => user.id),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  modelVersion: text('model_version').notNull(),
+  accessCount: integer('access_count').default(0).notNull(),
+  lastAccessed: timestamp('last_accessed'),
+});
