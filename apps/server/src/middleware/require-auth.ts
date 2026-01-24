@@ -42,6 +42,12 @@ export async function requireAuth(
       return;
     }
 
+    // Debug log in development to confirm auth source
+    if (process.env.NODE_ENV === 'development') {
+      const authHeader = req.headers.authorization;
+      console.log('[Auth] Session authenticated via:', authHeader ? 'Bearer token' : 'Cookie');
+    }
+
     req.user = session.user;
     req.session = session.session;
     next();
