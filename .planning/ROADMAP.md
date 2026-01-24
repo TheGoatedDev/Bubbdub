@@ -33,10 +33,16 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. User can reset forgotten password via email link
   4. User can sign in with Discord OAuth
   5. User session persists across browser refresh
-**Plans**: TBD
+**Plans**: 7 plans in 3 waves
 
 Plans:
-- [ ] TBD after planning
+- [ ] 01-01-PLAN.md — Server package setup with ESM and Express
+- [ ] 01-02-PLAN.md — Database schema with Drizzle ORM
+- [ ] 01-03-PLAN.md — Better Auth integration with email/password
+- [ ] 01-04-PLAN.md — Email infrastructure with Resend and React Email
+- [ ] 01-05-PLAN.md — Email verification flow
+- [ ] 01-06-PLAN.md — Password reset flow
+- [ ] 01-07-PLAN.md — Discord OAuth with profile import
 
 ### Phase 2: Credit System
 **Goal**: Credit tracking and transaction history are working
@@ -143,7 +149,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/TBD | Not started | - |
+| 1. Foundation | 0/7 | Planned | - |
 | 2. Credit System | 0/TBD | Not started | - |
 | 3. Server API Core | 0/TBD | Not started | - |
 | 4. Server Hardening | 0/TBD | Not started | - |
