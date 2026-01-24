@@ -57,13 +57,34 @@ app.use((err: Error, req: express.Request, res: express.Response, next: express.
     fs.unlink(req.file.path).catch(console.error);
   }
 
-  // Handle Multer errors
+  // Handle Multer file type errors - 415 Unsupported Media Type per CONTEXT.md
   if (err.message?.includes('Invalid file type')) {
-    return res.status(400).json({ error: err.message });
+    return res.status(415).json({
+      error: 'Unsupported Media Type',
+      message: err.message,
+    });
   }
 
+  // Handle Multer file size errors - 413 Payload Too Large per CONTEXT.md
+  if (err.message?.includes('File too large') || err.name === 'MulterError' && (err as any).code === 'LIMIT_FILE_SIZE') {
+    return res.status(413).json({
+      error: 'Payload Too Large',
+      message: 'File exceeds 5MB limit',
+    });
+  }
+
+  // Handle JSON parse errors - specific details per CONTEXT.md
+  if (err instanceof SyntaxError && 'body' in err) {
+    return res.status(400).json({
+      error: 'Invalid JSON',
+      message: `Malformed JSON in request body: ${err.message}`,
+    });
+  }
+
+  // Generic server error
   res.status(500).json({
-    error: err.message || 'Internal server error',
+    error: 'Internal server error',
+    message: process.env.NODE_ENV === 'development' ? err.message : 'An unexpected error occurred',
   });
 });
 
