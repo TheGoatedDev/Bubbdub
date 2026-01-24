@@ -1,0 +1,157 @@
+# Roadmap: Bubbdub
+
+## Overview
+
+Transform Bubbdub from a client-side Chrome extension into a full SaaS platform. The journey moves AI processing server-side, adds authentication and credit management, builds a React web app for account management, and integrates extension-server communication. The result: users can read manga on Webtoon, Tapas, and MangaDex while hearing dialog dubbed automatically, with shared caching reducing costs for subsequent readers of the same content.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Foundation** - Database schema and authentication system
+- [ ] **Phase 2: Credit System** - Credit tracking and transaction management
+- [ ] **Phase 3: Server API Core** - Dialog extraction and content caching
+- [ ] **Phase 4: Server Hardening** - Rate limiting and request validation
+- [ ] **Phase 5: Extension Auth Integration** - Extension-server authentication flow
+- [ ] **Phase 6: Extension Server Migration** - Replace client-side LLM with server calls
+- [ ] **Phase 7: Web App Foundation** - Landing page and settings UI
+- [ ] **Phase 8: Web App Account Management** - Account page with credits and history
+
+## Phase Details
+
+### Phase 1: Foundation
+**Goal**: Authentication system and database infrastructure are operational
+**Depends on**: Nothing (first phase)
+**Requirements**: AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05
+**Success Criteria** (what must be TRUE):
+  1. User can create account with email and password
+  2. User receives verification email after signup and can verify their account
+  3. User can reset forgotten password via email link
+  4. User can sign in with Discord OAuth
+  5. User session persists across browser refresh
+**Plans**: TBD
+
+Plans:
+- [ ] TBD after planning
+
+### Phase 2: Credit System
+**Goal**: Credit tracking and transaction history are working
+**Depends on**: Phase 1 (requires user authentication)
+**Requirements**: CRED-01, CRED-02, CRED-03, CRED-04
+**Success Criteria** (what must be TRUE):
+  1. User can view current credit balance in account page
+  2. User sees credit cost (4 new / 2 cached) before extraction starts
+  3. User can view transaction history showing all credit deductions with timestamps
+  4. New user receives free starter credits automatically on signup
+**Plans**: TBD
+
+Plans:
+- [ ] TBD after planning
+
+### Phase 3: Server API Core
+**Goal**: Server can extract dialog from images and cache results
+**Depends on**: Phase 2 (requires credit deduction)
+**Requirements**: SERV-01, SERV-02
+**Success Criteria** (what must be TRUE):
+  1. Server receives image from client and returns extracted dialog text
+  2. Server checks cache before calling OpenRouter API
+  3. Second user reading same manga panel pays 2 credits instead of 4 (cache hit)
+  4. Server stores extraction results keyed by platform + chapter + panel identifier
+**Plans**: TBD
+
+Plans:
+- [ ] TBD after planning
+
+### Phase 4: Server Hardening
+**Goal**: Server protects against abuse and invalid requests
+**Depends on**: Phase 3 (requires working API)
+**Requirements**: SERV-03, SERV-04
+**Success Criteria** (what must be TRUE):
+  1. User hitting rate limit receives clear error message with retry timing
+  2. Server rejects images larger than 5MB with validation error
+  3. Anonymous requests are rate-limited separately from authenticated users
+  4. Rate limit resets correctly after cooldown period expires
+**Plans**: TBD
+
+Plans:
+- [ ] TBD after planning
+
+### Phase 5: Extension Auth Integration
+**Goal**: Extension can authenticate users with server
+**Depends on**: Phase 1 (requires auth system)
+**Requirements**: EXT-01, EXT-03
+**Success Criteria** (what must be TRUE):
+  1. Extension stores auth token in chrome.storage and persists across service worker restarts
+  2. Extension includes valid auth token in all server requests
+  3. Clicking extension icon redirects to web app instead of showing popup
+  4. User can log out from web app and extension reflects logged-out state
+**Plans**: TBD
+
+Plans:
+- [ ] TBD after planning
+
+### Phase 6: Extension Server Migration
+**Goal**: Extension uses server-side AI instead of client-side processing
+**Depends on**: Phase 3 (requires server API), Phase 5 (requires auth)
+**Requirements**: EXT-02, EXT-04
+**Success Criteria** (what must be TRUE):
+  1. Extension sends images to server instead of calling OpenRouter directly
+  2. Extension receives extracted dialog from server and plays via TTS
+  3. User sees "insufficient credits" message when balance is too low
+  4. User can complete full dubbing flow end-to-end without client-side LLM
+**Plans**: TBD
+
+Plans:
+- [ ] TBD after planning
+
+### Phase 7: Web App Foundation
+**Goal**: Users can access landing page and manage settings
+**Depends on**: Phase 1 (requires auth), Phase 2 (settings may show credits)
+**Requirements**: WEB-01, WEB-02
+**Success Criteria** (what must be TRUE):
+  1. Landing page displays product information and pricing explanation
+  2. User can sign up or log in from landing page
+  3. Settings page allows user to configure voice preferences
+  4. Settings page allows user to configure playback speed and auto-scroll behavior
+**Plans**: TBD
+
+Plans:
+- [ ] TBD after planning
+
+### Phase 8: Web App Account Management
+**Goal**: Users can view account details, credits, and history
+**Depends on**: Phase 2 (requires credit system), Phase 7 (requires web app foundation)
+**Requirements**: WEB-03
+**Success Criteria** (what must be TRUE):
+  1. Account page displays user profile information
+  2. Account page shows current credit balance prominently
+  3. Account page displays transaction history with date, action, and credit change
+  4. User can navigate between landing, settings, and account pages
+**Plans**: TBD
+
+Plans:
+- [ ] TBD after planning
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Foundation | 0/TBD | Not started | - |
+| 2. Credit System | 0/TBD | Not started | - |
+| 3. Server API Core | 0/TBD | Not started | - |
+| 4. Server Hardening | 0/TBD | Not started | - |
+| 5. Extension Auth Integration | 0/TBD | Not started | - |
+| 6. Extension Server Migration | 0/TBD | Not started | - |
+| 7. Web App Foundation | 0/TBD | Not started | - |
+| 8. Web App Account Management | 0/TBD | Not started | - |
+
+---
+*Roadmap created: 2026-01-24*
+*Last updated: 2026-01-24*
