@@ -25,6 +25,8 @@ export const env = {
   discordClientSecret: getEnvVar('DISCORD_CLIENT_SECRET'),
   // OpenRouter API for dialog extraction (optional for development)
   openrouterApiKey: process.env.OPENROUTER_API_KEY || '',
+  // Chrome extension ID (set after extension published, or use * for development)
+  extensionId: process.env.EXTENSION_ID || '',
 } as const;
 
 /**

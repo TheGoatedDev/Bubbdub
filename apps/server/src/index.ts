@@ -14,10 +14,29 @@ console.log(`Environment validated: ${env.nodeEnv} mode`);
 
 const app = express();
 
-// CORS middleware - configured for frontend origin with credentials
+// CORS middleware - allow frontend and extension origins
+const allowedOrigins = [env.frontendUrl];
+if (env.extensionId) {
+  allowedOrigins.push(`chrome-extension://${env.extensionId}`);
+}
+
 app.use(
   cors({
-    origin: env.frontendUrl,
+    origin: (origin, callback) => {
+      // Allow requests with no origin (extensions in some contexts)
+      if (!origin) {
+        return callback(null, true);
+      }
+      // Allow configured origins
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      // Allow any chrome-extension origin in development
+      if (env.nodeEnv === 'development' && origin.startsWith('chrome-extension://')) {
+        return callback(null, true);
+      }
+      callback(new Error('Not allowed by CORS'));
+    },
     credentials: true,
   })
 );
