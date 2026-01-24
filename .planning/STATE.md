@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 1 of 8 (Foundation)
-Plan: 6 of 7
-Status: In progress
-Last activity: 2026-01-24 — Completed 01-06-PLAN.md (Password Reset)
+Plan: 7 of 7
+Status: Phase complete
+Last activity: 2026-01-24 — Completed 01-07-PLAN.md (Discord OAuth)
 
-Progress: [█████░░░░░] 43%
+Progress: [█████░░░░░] 50%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4
-- Average duration: 4min
-- Total execution time: 0.2 hours
+- Total plans completed: 5
+- Average duration: 3min
+- Total execution time: 0.3 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01-foundation | 4/7 | 14min | 4min |
+| 01-foundation | 5/7 | 16min | 3min |
 
 **Recent Trend:**
-- Last 5 plans: 2min, 4min, 5min, 3min
-- Trend: Consistent velocity, efficient execution
+- Last 5 plans: 4min, 5min, 3min, 2min, 2min
+- Trend: Accelerating, high efficiency
 
 *Updated after each plan completion*
 
@@ -79,6 +79,11 @@ Recent decisions affecting current work:
 - Password reset uses void keyword to prevent timing attacks (same pattern as email verification)
 - All auth email callbacks use void keyword for consistent response times
 
+**From 01-07 (Discord OAuth):**
+- Use databaseHooks instead of mapProfileToUser to set custom fields (Better Auth API compatibility)
+- Detect OAuth signups by checking user.name presence (set by OAuth, null for email/password)
+- Copy Discord username to displayName, set signupSource to 'discord' for OAuth signups
+
 ### Pending Todos
 
 None yet.
@@ -97,11 +102,16 @@ None yet.
 - ⚠️ RESEND_API_KEY must be configured before email sending works (user setup required)
   - Sign up at resend.com, create API key, verify domain bubbdub.com
 
+**From 01-07:**
+- ⚠️ DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET must be configured before Discord OAuth works (user setup required)
+  - Create Discord app at https://discord.com/developers/applications
+  - Add redirect URI: http://localhost:3001/api/auth/callback/discord
+
 **Resolved:**
 - ✅ Server package from 01-01 Express app and health endpoint complete (01-01 done)
 
 ## Session Continuity
 
-Last session: 2026-01-24T12:10:48Z
-Stopped at: Completed 01-06-PLAN.md
+Last session: 2026-01-24T12:10:55Z
+Stopped at: Completed 01-07-PLAN.md
 Resume file: None
