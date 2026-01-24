@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation** - Database schema and authentication system
 - [x] **Phase 2: Credit System** - Credit tracking and transaction management
-- [ ] **Phase 3: Server API Core** - Dialog extraction and content caching
+- [x] **Phase 3: Server API Core** - Dialog extraction and content caching
 - [ ] **Phase 4: Server Hardening** - Rate limiting and request validation
 - [ ] **Phase 5: Extension Auth Integration** - Extension-server authentication flow
 - [ ] **Phase 6: Extension Server Migration** - Replace client-side LLM with server calls
@@ -73,11 +73,11 @@ Plans:
 **Plans**: 5 plans in 3 waves
 
 Plans:
-- [ ] 03-01-PLAN.md — Cache schema and service for extraction results
-- [ ] 03-02-PLAN.md — Session store, validation, and upload middleware
-- [ ] 03-03-PLAN.md — Extraction API routes (sessions, upload, status)
-- [ ] 03-04-PLAN.md — OpenRouter vision API integration
-- [ ] 03-05-PLAN.md — Complete extraction flow with processing trigger
+- [x] 03-01-PLAN.md — Cache schema and service for extraction results
+- [x] 03-02-PLAN.md — Session store, validation, and upload middleware
+- [x] 03-03-PLAN.md — Extraction API routes (sessions, upload, status)
+- [x] 03-04-PLAN.md — OpenRouter vision API integration
+- [x] 03-05-PLAN.md — Complete extraction flow with processing trigger
 
 ### Phase 4: Server Hardening
 **Goal**: Server protects against abuse and invalid requests
@@ -158,7 +158,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 |-------|----------------|--------|-----------|
 | 1. Foundation | 7/7 | ✅ Complete | 2026-01-24 |
 | 2. Credit System | 4/4 | ✅ Complete | 2026-01-24 |
-| 3. Server API Core | 0/5 | Not started | - |
+| 3. Server API Core | 5/5 | ✅ Complete | 2026-01-24 |
 | 4. Server Hardening | 0/TBD | Not started | - |
 | 5. Extension Auth Integration | 0/TBD | Not started | - |
 | 6. Extension Server Migration | 0/TBD | Not started | - |

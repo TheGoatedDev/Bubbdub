@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-01-24)
 
 **Core value:** Users can read manga and hear dialog spoken aloud without manual effort — the system extracts text from panels and dubs it automatically.
-**Current focus:** Phase 3 - Server API Core
+**Current focus:** Phase 4 - Server Hardening
 
 ## Current Position
 
 Phase: 3 of 8 (Server API Core)
 Plan: 5 of 5
-Status: Phase complete
-Last activity: 2026-01-24 — Completed 03-05-PLAN.md
+Status: Phase verified complete
+Last activity: 2026-01-24 — Phase 3 verified (4/4 must-haves passed)
 
-Progress: [██████░░░░] 65%
+Progress: [████████░░] 75%
 
 ## Performance Metrics
 
