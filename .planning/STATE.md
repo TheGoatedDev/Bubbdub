@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 4 of 8 (Server Hardening)
-Plan: 1 of 3
+Plan: 2 of 3
 Status: In progress
-Last activity: 2026-01-24 — Completed 04-01-PLAN.md
+Last activity: 2026-01-24 — Completed 04-02-PLAN.md
 
-Progress: [████████░░] 76%
+Progress: [████████░░] 80%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 15
+- Total plans completed: 16
 - Average duration: 2min
-- Total execution time: 0.61 hours
+- Total execution time: 0.64 hours
 
 **By Phase:**
 
@@ -30,10 +30,10 @@ Progress: [████████░░] 76%
 | 01-foundation | 5/7 | 16min | 3min |
 | 02-credit-system | 4/4 | 8min | 2min |
 | 03-server-api-core | 5/5 | 9min | 2min |
-| 04-server-hardening | 1/3 | 3min | 3min |
+| 04-server-hardening | 2/3 | 5min | 3min |
 
 **Recent Trend:**
-- Last 5 plans: 2min, 2min, 1min, 2min, 3min
+- Last 5 plans: 2min, 1min, 2min, 3min, 2min
 - Trend: Consistent high efficiency
 
 *Updated after each plan completion*
@@ -145,6 +145,14 @@ Recent decisions affecting current work:
 - In-memory rate limit storage for v1 (acceptable restarts)
 - Helpful verbosity in rate limit errors with retry-after timing
 
+**From 04-02 (File Upload Validation):**
+- Magic byte validation via file-type prevents MIME spoofing attacks
+- Dimension check (4000px max) prevents memory exhaustion during processing
+- Reduced file size limit from 10MB to 5MB per roadmap criteria
+- HTTP status code mapping: 413 for size, 415 for type, 400 for dimensions
+- Defense-in-depth: multer stream rejection + magic bytes + dimension check
+- Error messages include actual detected values for helpful debugging
+
 ### Pending Todos
 
 None yet.
@@ -187,6 +195,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-24T17:11:10Z
-Stopped at: Completed 04-01-PLAN.md
+Last session: 2026-01-24T17:16:06Z
+Stopped at: Completed 04-02-PLAN.md
 Resume file: None
