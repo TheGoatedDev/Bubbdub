@@ -14,5 +14,6 @@ export const env = {
   port: parseInt(getEnvVar('PORT', '3001'), 10),
   frontendUrl: getEnvVar('FRONTEND_URL', 'http://localhost:5173'),
   nodeEnv: getEnvVar('NODE_ENV', 'development'),
-  databaseUrl: getEnvVar('DATABASE_URL'),
+  // DATABASE_URL will be required in later plans when database is set up
+  databaseUrl: getEnvVar('DATABASE_URL', 'postgresql://postgres:password@localhost:5432/bubbdub'),
 } as const;
