@@ -47,6 +47,26 @@ export const auth = betterAuth({
       clientSecret: env.discordClientSecret,
       // Better Auth automatically requests email and identify scopes
       // The identify scope includes avatar and username
+      // Map Discord profile to user data with custom fields
+      mapProfileToUser: (profile) => {
+        return {
+          email: profile.email,
+          name: profile.username,
+          image: profile.avatar
+            ? `https://cdn.discordapp.com/avatars/${profile.id}/${profile.avatar}.png`
+            : undefined,
+          // Custom fields for Discord OAuth users
+          displayName: profile.username,
+          signupSource: 'discord',
+        };
+      },
+    },
+  },
+
+  // Account creation callback to set signupSource for OAuth
+  account: {
+    accountLinking: {
+      enabled: true, // Allow linking OAuth to existing email accounts
     },
   },
 
