@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 2 of 8 (Credit System)
-Plan: 1 of 3
+Plan: 2 of 3
 Status: In progress
-Last activity: 2026-01-24 — Completed 02-01-PLAN.md (Credit Schema and Service)
+Last activity: 2026-01-24 — Completed 02-02-PLAN.md (Signup Bonus Integration)
 
-Progress: [██████░░░░] 55%
+Progress: [██████░░░░] 58%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 6
+- Total plans completed: 7
 - Average duration: 3min
-- Total execution time: 0.35 hours
+- Total execution time: 0.37 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation | 5/7 | 16min | 3min |
-| 02-credit-system | 1/3 | 2min | 2min |
+| 02-credit-system | 2/3 | 3min | 1.5min |
 
 **Recent Trend:**
-- Last 5 plans: 5min, 3min, 2min, 2min, 2min
+- Last 5 plans: 3min, 2min, 2min, 2min, 1min
 - Trend: Consistent high efficiency
 
 *Updated after each plan completion*
@@ -93,6 +93,11 @@ Recent decisions affecting current work:
 - Atomic updates using sql template literal for UPDATE...SET balance = balance - cost
 - Rollback pattern: check balance after update, rollback if negative
 
+**From 02-02 (Signup Bonus Integration):**
+- Use databaseHooks.user.create.after for signup bonus (user.id required after creation)
+- Error isolation: try/catch prevents credit failure from blocking signup
+- Auth side effects in after hooks pattern established
+
 ### Pending Todos
 
 None yet.
@@ -119,9 +124,10 @@ None yet.
 **Resolved:**
 - ✅ Server package from 01-01 Express app and health endpoint complete (01-01 done)
 - ✅ Credit schema and service from 02-01 complete (migration ready for application)
+- ✅ Signup bonus integration from 02-02 complete (awards 50 credits on signup)
 
 ## Session Continuity
 
-Last session: 2026-01-24T13:08:19Z
-Stopped at: Completed 02-01-PLAN.md
+Last session: 2026-01-24T13:14:00Z
+Stopped at: Completed 02-02-PLAN.md
 Resume file: None
