@@ -30,6 +30,7 @@ import {
   processChapterExtraction,
   type PanelData,
 } from '../lib/extraction.js';
+import { validateImageBuffer, ImageValidationError } from '../lib/file-validation.js';
 
 export const extractionRouter = Router();
 
@@ -241,6 +242,17 @@ extractionRouter.post(
 
       // Read image into buffer before deleting file
       const imageBuffer = await fs.readFile(file.path);
+
+      // Validate file (magic bytes + dimensions) per CONTEXT.md
+      try {
+        await validateImageBuffer(imageBuffer);
+      } catch (error) {
+        if (error instanceof ImageValidationError) {
+          return res.status(error.statusCode).json({ error: error.message });
+        }
+        throw error;
+      }
+
       const mimeType = file.mimetype;
 
       // Generate image hash for deduplication
