@@ -24,7 +24,7 @@ const fileFilter: multer.Options['fileFilter'] = (req, file, cb) => {
 export const upload = multer({
   storage,
   limits: {
-    fileSize: 10 * 1024 * 1024, // 10MB per RESEARCH.md
+    fileSize: 5 * 1024 * 1024, // 5MB per CONTEXT.md
     files: 1, // Single file per request per CONTEXT.md
   },
   fileFilter,
