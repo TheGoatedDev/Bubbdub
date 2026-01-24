@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, boolean, integer } from 'drizzle-orm/pg-core';
 
 // User table - Better Auth base + custom fields
 export const user = pgTable('user', {
@@ -14,6 +14,9 @@ export const user = pgTable('user', {
   displayName: text('display_name'), // Optional, auto-import from Discord
   signupSource: text('signup_source'), // 'email' | 'discord'
   deletedAt: timestamp('deleted_at'), // Soft delete
+
+  // Credit system
+  creditBalance: integer('credit_balance').notNull().default(0),
 });
 
 // Session table - Better Auth requirement
@@ -58,3 +61,30 @@ export const verification = pgTable('verification', {
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow(),
 });
+
+// Transaction types for the type field
+// 'signup_bonus' - Initial credits on account creation
+// 'chapter_read' - Deduction for dubbing a chapter
+
+export const transactions = pgTable('transactions', {
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  amount: integer('amount').notNull(), // Positive for additions, negative for deductions
+  type: text('type').notNull(), // 'signup_bonus' | 'chapter_read'
+  description: text('description').notNull(),
+
+  // Metadata for chapter_read transactions (null for signup_bonus)
+  mangaTitle: text('manga_title'),
+  chapterNumber: text('chapter_number'),
+  platform: text('platform'), // 'webtoon' | 'tapas' | 'mangadex'
+  sourceUrl: text('source_url'),
+  cached: boolean('cached'), // true = 2 credits (cached), false = 4 credits (new)
+
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+// Create compound index for efficient user transaction queries
+// Note: Index will be created via migration, documented here for clarity
+// CREATE INDEX idx_transactions_user_created ON transactions(user_id, created_at DESC);
