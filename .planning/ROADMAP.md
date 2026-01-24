@@ -53,10 +53,13 @@ Plans:
   2. User sees credit cost (4 new / 2 cached) before extraction starts
   3. User can view transaction history showing all credit deductions with timestamps
   4. New user receives free starter credits automatically on signup
-**Plans**: TBD
+**Plans**: 4 plans in 2 waves
 
 Plans:
-- [ ] TBD after planning
+- [ ] 02-01-PLAN.md — Database schema and credit service with atomic operations
+- [ ] 02-02-PLAN.md — Signup bonus integration with Better Auth hooks
+- [ ] 02-03-PLAN.md — API endpoints for balance and transaction history
+- [ ] 02-04-PLAN.md — Cost preview and extraction integration
 
 ### Phase 3: Server API Core
 **Goal**: Server can extract dialog from images and cache results
@@ -150,7 +153,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 7/7 | ✅ Complete | 2026-01-24 |
-| 2. Credit System | 0/TBD | Not started | - |
+| 2. Credit System | 0/4 | Not started | - |
 | 3. Server API Core | 0/TBD | Not started | - |
 | 4. Server Hardening | 0/TBD | Not started | - |
 | 5. Extension Auth Integration | 0/TBD | Not started | - |
